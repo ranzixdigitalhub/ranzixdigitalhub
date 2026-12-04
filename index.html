@@ -140,6 +140,7 @@ h2.sh{margin:26px 0 12px;font-size:22px}
 .rt{overflow-wrap:anywhere}.rt h2,.rt h3{color:var(--blue)}.rt img{max-width:100%;height:auto;border-radius:8px}.rt table,.ed table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}.rt td,.rt th,.ed td,.ed th{border:1px solid var(--line);padding:7px 10px}.rt th,.ed th{background:#123B69;color:#fff}.rt a,.ed a{color:var(--blue);font-weight:600}
 .notice{background:var(--silver);border-left:5px solid #42B9E8;padding:10px 14px;border-radius:8px;margin:12px 0;font-weight:600}
 .edtb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ed{min-height:240px;max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);line-height:1.6}.ed:focus{outline:3px solid #42B9E8}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#123B69;color:#fff;border:2px solid #42B9E8;padding:10px 18px;border-radius:30px;z-index:30;font-weight:700}
 </style>
 <style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
 <body>
@@ -212,7 +213,7 @@ function $(i){return document.getElementById(i)}
 function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function X(a,b){return cur=="hi"?b:a}
 function wa(t){return"https://wa.me/"+WA+"?text="+encodeURIComponent(t)}
-function safe(u){return/^https:\/\//.test(u||"")||/^\/_blob\//.test(u||"")||/^\.\/[\w-]+\.(jpg|jpeg|png|webp|pdf)$/i.test(u||"")}
+function safe(u){return/^https:\/\//.test(u||"")||/^\/_blob\//.test(u||"")||/^\.\/[\w\/-]+\.(jpg|jpeg|png|webp|pdf)$/i.test(u||"")}
 var I={n_home:["Home","होम"],n_updates:["Latest Updates","ताज़ा अपडेट"],n_jobs:["Government Jobs","सरकारी नौकरी"],n_admit:["Admit Card","एडमिट कार्ड"],n_results:["Results","रिजल्ट"],n_adm:["Admissions","एडमिशन"],n_sch:["Scholarships","स्कॉलरशिप"],n_serv:["Digital Services","डिजिटल सेवाएं"],n_about:["About Us","हमारे बारे में"],n_contact:["Contact Us","संपर्क करें"],
 h_head:["Your Trusted Digital Service Partner.","आपका विश्वसनीय डिजिटल सेवा साथी।"],h_intro:["Your one trusted centre for all digital services. No more running from place to place for jobs, admissions, scholarships, government documents and other online services.","आपकी सभी डिजिटल सेवाओं का एक विश्वसनीय केंद्र। नौकरी, एडमिशन, स्कॉलरशिप, सरकारी दस्तावेज एवं अन्य ऑनलाइन सेवाओं के लिए अब अलग-अलग जगह भटकने की जरूरत नहीं।"],
 b_upd:["Latest Updates","ताज़ा अपडेट"],b_serv:["Digital Services","डिजिटल सेवाएं"],b_enq:["Send Enquiry","पूछताछ भेजें"],b_wa:["Contact on WhatsApp","WhatsApp पर संपर्क करें"],
@@ -272,10 +273,33 @@ window.addEventListener("hashchange",route);
 function field(par,lab,el){var l=E("label");l.appendChild(E("span",null,lab));l.appendChild(el);par.appendChild(l);return el}
 function inp(v,ml){var i=E("input");i.value=v||"";i.maxLength=ml||200;return i}
 function ta(v,r){var t=E("textarea");t.rows=r||3;t.value=v||"";t.maxLength=4000;return t}
-async function save(msg){var a=await claude.use("artifact");if(!a){msg.textContent="Publishing is not available for this account.";return}
-msg.textContent="Publishing…";var c=document.documentElement.cloneNode(true);c.querySelector("title").textContent=TT;var cm=c.querySelector('meta[name="description"]');if(cm)cm.setAttribute("content",DEFD);var cl=c.querySelector("#ldp");if(cl)cl.remove();["app","mq","tg","pg","hs","sr","qs","fh"].forEach(function(i){var e=c.querySelector("#"+i);if(e)e.innerHTML=""});
-c.querySelector("#rdh-data").textContent=JSON.stringify(D).replace(/</g,"\\u003c");
-try{await a.publish("<!DOCTYPE html>\n"+c.outerHTML)}catch(e){msg.textContent=(e&&e.code=="conflict")?"Someone else published first. Reloading…":"Could not publish: "+(e&&e.message||e)}}
+// ---- Supabase connection ----
+var SBURL="https://gkimefbnyftbuvnkmuvc.supabase.co",SBKEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq",SB={token:null,rt:null,email:null,exp:0,ids:[],migrated:false};
+function sbh(auth){var h={apikey:SBKEY,"Content-Type":"application/json"};if(auth&&SB.token)h.Authorization="Bearer "+SB.token;return h}
+function setSess(j){SB.token=j.access_token;SB.rt=j.refresh_token;SB.email=(j.user&&j.user.email)||SB.email;SB.exp=Date.now()+(j.expires_in||3600)*1000-60000;try{sessionStorage.setItem("rdh_s",JSON.stringify({t:SB.token,r:SB.rt,e:SB.email,x:SB.exp}))}catch(e){}}
+function restoreSess(){try{var s=JSON.parse(sessionStorage.getItem("rdh_s")||"null");if(s&&s.t){SB.token=s.t;SB.rt=s.r;SB.email=s.e;SB.exp=s.x}}catch(e){}}
+async function login(email,pw){var r=await fetch(SBURL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SBKEY,"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pw})}),j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||"Login failed");setSess(j)}
+async function ensure(){if(!SB.token)throw new Error("Please log in again.");if(Date.now()>SB.exp&&SB.rt){var r=await fetch(SBURL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SBKEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:SB.rt})}),j=await r.json();if(!r.ok){SB.token=null;throw new Error("Session expired. Please log in again.")}setSess(j)}}
+async function sbReq(m,path,body,extra){await ensure();var h=Object.assign(sbh(true),extra||{}),r=await fetch(SBURL+path,{method:m,headers:h,body:body!=null?JSON.stringify(body):undefined});if(!r.ok)throw new Error((await r.text()).slice(0,200));return r}
+async function sbUpload(file){await ensure();var ext=((file.name||"").split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"bin",name=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+"."+ext;
+var r=await fetch(SBURL+"/storage/v1/object/media/"+name,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+SB.token,"Content-Type":file.type||"application/octet-stream"},body:file});if(!r.ok)throw new Error("Upload failed: "+(await r.text()).slice(0,150));return SBURL+"/storage/v1/object/public/media/"+name}
+async function loadRemote(){try{var c=new AbortController();setTimeout(function(){c.abort()},5000);var o={headers:sbh(),signal:c.signal};
+var rs=await Promise.all([fetch(SBURL+"/rest/v1/posts?select=id,data&limit=2000",o),fetch(SBURL+"/rest/v1/site_config?select=key,value",o)]);if(!rs[0].ok||!rs[1].ok)return;var ps=await rs[0].json(),cs=await rs[1].json(),cfg={};cs.forEach(function(r){cfg[r.key]=r.value});
+if(cfg.migrated){D.posts=ps.map(function(r){return r.data});D.svc=cfg.svc||{};D.extra=cfg.extra||[];D.trend=cfg.trend||[];D.set=cfg.set||{};SB.migrated=true;SB.ids=ps.map(function(r){return r.id})}}catch(e){}}
+function toast(t){var e=$("toast");if(!e){e=E("div","toast");e.id="toast";e.setAttribute("role","status");document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true},3500)}
+async function save(msg){msg=msg||E("span");try{msg.textContent="Saving…";var now=new Date().toISOString();
+await sbReq("POST","/rest/v1/posts",D.posts.map(function(p){return{id:p.id,data:p,updated_at:now}}),{Prefer:"resolution=merge-duplicates,return=minimal"});
+var keep=D.posts.map(function(p){return p.id}),del=SB.ids.filter(function(i){return keep.indexOf(i)<0});
+for(var i=0;i<del.length;i+=50)await sbReq("DELETE","/rest/v1/posts?id=in.("+del.slice(i,i+50).map(function(x){return'"'+x+'"'}).join(",")+")");
+await sbReq("POST","/rest/v1/site_config",[{key:"svc",value:D.svc},{key:"extra",value:D.extra},{key:"trend",value:D.trend},{key:"set",value:D.set},{key:"migrated",value:true}],{Prefer:"resolution=merge-duplicates,return=minimal"});
+SB.ids=keep;SB.migrated=true;msg.textContent="";toast("Saved ✓");route()}catch(e){msg.textContent="Could not save: "+(e&&e.message||e)}}
+function admin(A){A.appendChild(E("h2","pg","Admin"));var box=E("div");A.appendChild(box);
+if(!SB.token){var f=E("form");f.appendChild(E("p","sub","Admin login"));var em=field(f,"Email",inp("",100)),pw=field(f,"Password",inp("",100));em.type="email";pw.type="password";em.autocomplete="username";pw.autocomplete="current-password";var m=E("div","err"),b=E("button","btn","Login");b.type="submit";f.append(m,b);f.onsubmit=async function(e){e.preventDefault();m.textContent="…";try{await login(em.value.trim(),pw.value);route()}catch(x){m.textContent=x.message}};box.appendChild(f);return}
+var top=E("div","row");top.appendChild(E("span",null,"✓ "+(SB.email||"Admin")));var lo=E("button","btn o s","Logout");lo.type="button";lo.onclick=function(){SB.token=null;try{sessionStorage.removeItem("rdh_s")}catch(e){}route()};top.appendChild(lo);box.appendChild(top);
+if(!SB.migrated){var mb=E("div","demo");mb.appendChild(E("span",null,"Site content is not yet stored in Supabase. Save it once so every visitor sees the same posts. "));var sb=E("button","btn s","Upload current content to Supabase");sb.type="button";sb.onclick=function(){save(mb)};mb.appendChild(sb);box.appendChild(mb)}
+var tabs=E("div","tabs"),body=E("div");box.append(tabs,body);var fns={p:postAdmin,s:svcAdmin,t:trendAdmin,g:setAdmin};
+[["p","Posts"],["t","Trending boxes"],["s","Services"],["g","Settings"]].forEach(function(t){var b=E("button","btn o s",t[1]);b.type="button";b.onclick=function(){body.innerHTML="";fns[t[0]](body)};tabs.appendChild(b)});fns.p(body)}
+
 function svcAdmin(B){B.appendChild(E("h3",null,"Edit a service"));var sl=E("select");svcs().forEach(function(s){var o=E("option",null,s.n.en);o.value=s.k;sl.appendChild(o)});B.appendChild(sl);var f=E("form"),m=E("div","err");B.appendChild(f);
 function ed(){f.innerHTML="";var s=svcs().filter(function(x){return x.k==sl.value})[0];
 var de=field(f,"Description (English)",ta(s.de)),dh=field(f,"Description (Hindi)",ta(s.dh)),re=field(f,"Required documents (English, separate with ;)",ta(s.re)),rh=field(f,"Required documents (Hindi, separate with ;)",ta(s.rh)),pe=field(f,"Process steps (English, separate with ;)",ta(s.pe,4)),ph=field(f,"Process steps (Hindi, separate with ;)",ta(s.ph,4)),ee=field(f,"Eligibility (English)",ta(s.ee,2)),eh=field(f,"Eligibility (Hindi)",ta(s.eh,2)),ie=field(f,"Important instructions (English, separate with ;)",ta(s.ie,3)),ih=field(f,"Important instructions (Hindi, separate with ;)",ta(s.ih,3)),nt=field(f,"Enquiry details / fee note",ta(s.note,2));
@@ -326,7 +350,7 @@ document.addEventListener("click",function(e){if(!e.target.closest(".sbar"))$("s
 function loadImg(f){return new Promise(function(r,j){var rd=new FileReader();rd.onload=function(){var i=new Image();i.onload=function(){r(i)};i.onerror=j;i.src=rd.result};rd.onerror=j;rd.readAsDataURL(f)})}
 function cv(im,W,H){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);return c}
 function tb(c,q){return new Promise(function(r){c.toBlob(r,"image/jpeg",q)})}
-async function dl(name,blob,msg){try{var d=await claude.use("downloads");if(!d){msg.textContent=X("Saving files is not available on this page.","इस पेज पर फाइल सेव करना उपलब्ध नहीं है।");return}await d.save({filename:name,data:blob})}catch(e){msg.textContent=X("Could not save the file.","फाइल सेव नहीं हो सकी।")}}
+async function dl(name,blob,msg){try{var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}catch(e){msg.textContent=X("Could not save the file.","फाइल सेव नहीं हो सकी।")}}
 function numIn(par,l,ph){var i=E("input");i.type="number";i.min=1;i.placeholder=ph;field(par,l,i);return i}
 function tools(A){document.title=X("Student Tools","स्टूडेंट टूल्स")+" – RANZIX DIGITAL HUB";A.appendChild(E("h2","pg",X("Student Tools","स्टूडेंट टूल्स")));A.appendChild(E("p","sub",X("Files are processed on your device and are not uploaded anywhere.","फाइलें आपके डिवाइस पर ही प्रोसेस होती हैं, कहीं अपलोड नहीं होतीं।")));
 var t1=E("div","tool");t1.appendChild(E("h3",null,X("Photo / Signature Resizer","फोटो / सिग्नेचर रिसाइज़र")));var f1=E("input");f1.type="file";f1.accept="image/*";field(t1,X("Image","इमेज"),f1);var w=numIn(t1,X("Width (px)","चौड़ाई (px)"),"e.g. 200"),h=numIn(t1,X("Height (px)","ऊँचाई (px)"),"e.g. 230"),k=numIn(t1,X("Max size (KB)","अधिकतम साइज़ (KB)"),"e.g. 50");
@@ -347,10 +371,6 @@ im.forEach(function(x,i){var n=3+3*i,sc=Math.min(555/x.w,802/x.h),dw=(x.w*sc).to
 ob(n,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 "+(n+2)+" 0 R >> >> /Contents "+(n+1)+" 0 R >>");ob(n+1,"<< /Length "+cs.length+" >>",cs);ob(n+2,"<< /Type /XObject /Subtype /Image /Width "+x.w+" /Height "+x.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+x.d.length+" >>",x.d)});
 var N=3+3*im.length,xo=off;add("xref\n0 "+N+"\n0000000000 65535 f \n");for(var i=1;i<N;i++)add(String(xr[i]).padStart(10,"0")+" 00000 n \n");add("trailer\n<< /Size "+N+" /Root 1 0 R >>\nstartxref\n"+xo+"\n%%EOF");return new Blob(P,{type:"application/pdf"})}
 // admin
-function admin(A){A.appendChild(E("h2","pg","Admin"));var box=E("div");A.appendChild(box);box.textContent="Checking access…";
-READY.then(function(){box.innerHTML="";if(!ADMIN){box.textContent="Admin access needs the site owner or an editor signed in to claude.ai. Visitors do not need to sign in.";return}
-var tabs=E("div","tabs"),body=E("div");box.append(tabs,body);var fns={p:postAdmin,s:svcAdmin,t:trendAdmin,g:setAdmin};
-[["p","Posts"],["t","Trending boxes"],["s","Services"],["g","Settings"]].forEach(function(t){var b=E("button","btn o s",t[1]);b.onclick=function(){body.innerHTML="";fns[t[0]](body)};tabs.appendChild(b)});fns.p(body)})}
 async function optimize(f){var im=await loadImg(f),sc=Math.min(1,1280/Math.max(im.width,im.height)),c=cv(im,Math.round(im.width*sc),Math.round(im.height*sc)),b=await new Promise(function(r){c.toBlob(r,"image/webp",.85)});if(!b||b.type!="image/webp")b=await tb(c,.85);return(b.size<f.size||sc<1)?b:f}
 function mediaFields(f,ex){var st={img:ex.img||"",file:null,pdf:ex.pdf||"",pname:ex.pdfName||"",pfile:null},prev=st.img;
 var g1=E("div","tool");g1.appendChild(E("h3",null,"Featured image"));g1.appendChild(E("p","note","JPG, PNG or WEBP, up to 5 MB. Images are resized and compressed automatically. Choose another file to replace the image."));
@@ -363,9 +383,9 @@ var nm=E("div"),i2=E("input");i2.type="file";i2.accept="application/pdf";var m2=
 function sq(){nm.textContent="";var n=st.pfile?st.pfile.name:(st.pdf?(st.pname||"Notification PDF"):"");if(n){if(!st.pfile&&safe(st.pdf)){var a=E("a",null,n);a.href=st.pdf;a.target="_blank";a.rel="noopener";a.style.color="var(--blue)";nm.appendChild(a)}else nm.textContent=n}else nm.textContent="No PDF attached";rp.hidden=!(st.pfile||st.pdf)}sq();
 i2.onchange=function(){m2.textContent="";var fl=i2.files[0];if(!fl)return;if(fl.type!="application/pdf"){m2.textContent="Only PDF files are allowed here.";i2.value="";return}if(fl.size>10485760){m2.textContent="PDF is larger than 10 MB.";i2.value="";return}st.pfile=fl;sq()};
 rp.onclick=function(){st.pdf="";st.pname="";st.pfile=null;i2.value="";sq()};g2.append(nm,i2,rp,m2);f.appendChild(g2);
-st.done=async function(){var r={img:st.img,pdf:st.pdf,pdfName:st.pname},as=null;if(st.file||st.pfile){as=await claude.use("assets");if(!as)throw new Error("File storage is not available.")}
-if(st.file){var b=await optimize(st.file),ex2=b.type=="image/webp"?"webp":(b.type=="image/png"?"png":"jpg");r.img=(await as.upload(new File([b],"post-"+Date.now()+"."+ex2,{type:b.type}))).url}
-if(st.pfile){r.pdf=(await as.upload(st.pfile)).url;r.pdfName=st.pfile.name}return r};return st}
+st.done=async function(){var r={img:st.img,pdf:st.pdf,pdfName:st.pname};
+if(st.file){var b=await optimize(st.file),ex2=b.type=="image/webp"?"webp":(b.type=="image/png"?"png":"jpg");r.img=await sbUpload(new File([b],"post-"+Date.now()+"."+ex2,{type:b.type}))}
+if(st.pfile){r.pdf=await sbUpload(st.pfile);r.pdfName=st.pfile.name}return r};return st}
 var UNI=["BRABU","LNMU","Patliputra University","Magadh University","Patna University","Veer Kunwar Singh University","Jai Prakash University","TM Bhagalpur University","Purnea University","Munger University","Nalanda Open University","Kameshwar Singh Darbhanga Sanskrit University"],UTY=["UG / PG Admission","Semester Examination Form","Examination Routine","University Result","Registration Update","Admit Card","Merit List","Practical Examination Notice","College / University Notice"];
 var DEFD="RANZIX DIGITAL HUB, Sitamarhi, Bihar: job, result, admit card, admission and scholarship updates plus digital service assistance.";
 function setMeta(t){var m=document.querySelector('meta[name="description"]');if(m)m.setAttribute("content",t)}
@@ -376,7 +396,7 @@ function cleanNode(n,out){n.childNodes.forEach(function(c){if(c.nodeType==3){out
 if(!OKT[t]){if(["script","style","iframe","object","embed","svg","form","input","button","textarea","select"].indexOf(t)>-1)return;cleanNode(c,out);return}
 var e=document.createElement(t);
 if(t=="a"){var h=c.getAttribute("href")||"";if(safe(h)){e.href=h;e.target="_blank";e.rel="noopener noreferrer"}}
-else if(t=="img"){var s=c.getAttribute("src")||"";if(/^\/_blob\//.test(s)||/^\.\/[\w-]+\.(jpg|jpeg|png|webp)$/i.test(s)||/^data:image\/(png|jpeg|webp);base64,/.test(s)||/^https:\/\//.test(s)){e.src=s;e.alt=c.getAttribute("alt")||""}else return}
+else if(t=="img"){var s=c.getAttribute("src")||"";if(/^\/_blob\//.test(s)||/^\.\/[\w\/-]+\.(jpg|jpeg|png|webp)$/i.test(s)||/^data:image\/(png|jpeg|webp);base64,/.test(s)||/^https:\/\//.test(s)){e.src=s;e.alt=c.getAttribute("alt")||""}else return}
 else if(t=="div"&&c.className=="notice")e.className="notice";
 else if(t=="td"||t=="th"){var cs=+c.getAttribute("colspan");if(cs>1&&cs<10)e.colSpan=cs}
 cleanNode(c,e);out.appendChild(e)})}
@@ -426,7 +446,7 @@ var url=location.href.split("#")[0]+"#post-"+p.id,sh=E("div","row");d.appendChil
 var cp=E("button","btn o s",X("Copy Link","लिंक कॉपी करें"));cp.type="button";var ci=E("input");ci.readOnly=true;ci.value=url;ci.hidden=true;ci.setAttribute("aria-label","Link");cp.onclick=function(){var ok=false;try{ci.hidden=false;ci.select();ok=document.execCommand("copy")}catch(e){}if(ok){cp.textContent="✓";ci.hidden=true}else{ci.hidden=false;ci.select()}};sh.appendChild(cp);d.appendChild(sh);d.appendChild(ci);
 var r2=E("div","row"),w=E("a","btn",X("Ask us on WhatsApp","WhatsApp पर पूछें"));w.href=wa("Hello RANZIX, I want help with: "+p.title);w.target="_blank";w.rel="noopener";var bk=E("a","btn o",X("← Back","← वापस"));bk.href="#"+p.cat;r2.append(w,bk);d.appendChild(r2)}
 // ---- rich editor ----
-async function upAsset(f){var as=await claude.use("assets");if(!as)throw new Error("File storage is not available.");return(await as.upload(f)).url}
+async function upAsset(f){return await sbUpload(f)}
 function editor(par,init){var wrap=E("div"),tb=E("div","edtb"),ed=E("div","ed"),sub=E("div","row"),rg=null;sub.hidden=true;ed.contentEditable="true";ed.setAttribute("role","textbox");ed.setAttribute("aria-multiline","true");ed.appendChild(cleanFrag(init||""));
 function sv(){var s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))rg=s.getRangeAt(0).cloneRange()}ed.onkeyup=ed.onmouseup=ed.onblur=ed.ontouchend=sv;
 function rs(){ed.focus();if(rg){var s=getSelection();s.removeAllRanges();s.addRange(rg)}}
@@ -487,9 +507,9 @@ var m=E("div","err"),sb=E("button","btn","Save boxes");sb.type="submit";f.append
 f.onsubmit=function(e){e.preventDefault();var t=[];for(var r of rows){var en=r[0].value.trim(),to=r[2].value.trim();if(!en&&!to)continue;if(!en||!/^(#[a-z0-9-]+|https:\/\/.+)$/i.test(to)){m.textContent="Each box needs a label and a valid link.";return}t.push({en:en,hi:r[1].value.trim(),to:to})}D.trend=t;save(m)}}
 function setAdmin(B){B.appendChild(E("h3",null,"Channel links"));var f=E("form");B.appendChild(f);var w=field(f,"WhatsApp Channel link (https://whatsapp.com/channel/…)",inp(D.set.wac,300)),t=field(f,"Telegram Channel link (https://t.me/…)",inp(D.set.tg,300)),m=E("div","err"),b=E("button","btn","Save");b.type="submit";f.append(m,b);
 f.onsubmit=function(e){e.preventDefault();for(var u of[w,t])if(u.value.trim()&&!safe(u.value.trim())){m.textContent="Links must start with https://";return}D.set={wac:w.value.trim(),tg:t.value.trim()};save(m)}}
-try{if(window.claude)READY=(async function(){var u=await claude.use("user");if(u)ADMIN=!!(await u.canEdit())})().catch(function(){})}catch(e){}
+restoreSess();
 var sv="hi";try{sv=localStorage.getItem("rdh_lang")||"hi"}catch(e){}
-setLang(sv);
+Promise.race([loadRemote(),new Promise(function(r){setTimeout(r,5500)})]).then(function(){setLang(sv)});
 
 </script>
 
