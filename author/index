@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Author Dashboard – RANZIX DIGITAL HUB</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<style>
+:root{--blue:#123B69;--sky:#42B9E8;--bg:#fff;--silver:#EEF1F5;--ink:#14202e;--mute:#566274;--line:#D9DFE7}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{background:#f5f8fb;color:var(--ink);font-family:"Mukta",system-ui,sans-serif;font-size:16px;line-height:1.55}
+[hidden]{display:none!important}
+.w{max-width:960px;margin:0 auto;padding:0 16px}
+header{background:var(--blue);color:#fff;border-bottom:4px solid var(--sky)}
+header .w{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{font-weight:800;letter-spacing:.03em}.brand small{display:block;font-weight:400;font-size:11px;letter-spacing:.18em;opacity:.85}
+header .sp{flex:1}header a{color:#fff}
+.btn{display:inline-block;padding:9px 16px;border-radius:10px;font:600 15px Mukta;text-decoration:none;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+.btn.o{background:#fff;color:var(--blue)}.btn.s{padding:4px 12px;font-size:14px}.btn.sky{background:var(--sky);border-color:var(--sky);color:#06304a}
+header .btn.o{background:none;color:#fff;border-color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+main{padding:16px 0 60px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs .btn.on{background:var(--blue);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--sky);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row .grow{flex:1 1 220px;min-width:0}
+.pill{display:inline-block;border-radius:20px;padding:1px 12px;font-size:13px;font-weight:700;border:1px solid var(--sky);background:#eaf7fd;color:var(--blue)}
+.pill.published{background:var(--blue);color:#fff}.pill.pending_review{background:var(--sky);color:#06304a}.pill.rejected{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+h2{color:var(--blue);margin:8px 0 12px}h3{color:var(--blue);margin:18px 0 6px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px;margin:10px 0}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+input[type=checkbox]{width:auto}
+.err{color:#b91c1c;font-weight:700;font-size:14px;min-height:1.2em}
+.ok{color:#0f5132;font-weight:700;font-size:14px;min-height:1.2em}
+.note{color:var(--mute);font-size:14px}
+.login{max-width:420px;margin:40px auto}
+.edtb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ed{min-height:160px;max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;line-height:1.6}
+.ed:focus{outline:3px solid var(--sky)}
+.ed table,.rt table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}.ed td,.ed th{border:1px solid var(--line);padding:6px 8px}.ed th{background:var(--blue);color:#fff}
+.ed img{max-width:100%;height:auto}.ed a{color:var(--blue);font-weight:600}
+.notice{background:#eaf7fd;border-left:5px solid var(--sky);padding:8px 12px;border-radius:8px;margin:10px 0;font-weight:600}
+.fbbox{background:#fff5f5;border-left:5px solid #ef4444;padding:10px 12px;border-radius:8px;margin:8px 0;color:#7f1d1d;font-size:14px}
+.sec{border-left-color:var(--blue)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--blue);color:#fff;border:2px solid var(--sky);padding:10px 18px;border-radius:30px;z-index:30;font-weight:700;max-width:92vw}
+img.pv{max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(--line);display:block;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
+<script>
+var SBURL="https://gkimefbnyftbuvnkmuvc.supabase.co",KEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq",BUCKET="website-assets";
+var sb=supabase.createClient(SBURL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rdh-author-auth"}});
+function $(i){return document.getElementById(i)}
+function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function lines(t){return(t||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)}
+function safe(u){return/^https:\/\//.test(u||"")||/^\.\/[\w-]+\.(jpg|jpeg|png|webp|pdf)$/i.test(u||"")}
+function toast(t,bad){var e=$("toast");e.textContent=(bad?"⚠ ":"")+t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true},bad?6000:3000)}
+function two(btn,label,fn){var t0=btn.textContent;btn.onclick=function(){if(btn.dataset.c){fn();return}btn.dataset.c=1;btn.textContent=label;setTimeout(function(){delete btn.dataset.c;btn.textContent=t0},4000)}}
+function field(par,lab,el){var l=E("label");l.appendChild(E("span",null,lab));l.appendChild(el);par.appendChild(l);return el}
+function inp(v,ml){var i=E("input");i.value=v||"";i.maxLength=ml||300;return i}
+function ta(v,r){var t=E("textarea");t.rows=r||3;t.value=v||"";t.maxLength=8000;return t}
+function btn(l,c,fn){var b=E("button","btn "+(c||""),l);b.type="button";if(fn)b.onclick=fn;return b}
+var CATS=[["jobs","Latest Government Jobs"],["pjobs","Private Jobs"],["admit","Admit Cards"],["results","Exam Results"],["answerkeys","Answer Keys"],["admissions","Admissions"],["university","University Update"],["scholarships","Scholarships"],["schemes","Government Schemes (Sarkari Yojana)"],["syllabus","Exam Syllabus"],["forms","Important Forms"],["news","Education News / Other"]];
+var UNI=["BRABU","LNMU","Patliputra University","Magadh University","Patna University","Veer Kunwar Singh University","Jai Prakash University","TM Bhagalpur University","Purnea University","Munger University","Nalanda Open University","Kameshwar Singh Darbhanga Sanskrit University"];
+var UTY=["UG / PG Admission","Semester Examination Form","Examination Routine","University Result","Registration Update","Admit Card","Merit List","Practical Examination Notice","College / University Notice"];
+function cname(k){for(var i=0;i<CATS.length;i++)if(CATS[i][0]==k)return CATS[i][1];return k}
+var STL={published:"Published",draft:"Draft",pending_review:"Pending review",rejected:"Rejected"};
+function STLabel(s){return STL[s]||s}
+
+// ---------- safe rich text ----------
+var OKT={p:1,br:1,h2:1,h3:1,h4:1,b:1,strong:1,i:1,em:1,u:1,ul:1,ol:1,li:1,a:1,img:1,table:1,thead:1,tbody:1,tr:1,th:1,td:1,div:1,span:1,blockquote:1,hr:1};
+function cleanNode(n,out){n.childNodes.forEach(function(c){if(c.nodeType==3){out.appendChild(document.createTextNode(c.nodeValue));return}if(c.nodeType!=1)return;var t=c.tagName.toLowerCase();
+if(!OKT[t]){if(["script","style","iframe","object","embed","svg","form","input","button","textarea","select"].indexOf(t)>-1)return;cleanNode(c,out);return}
+var e=document.createElement(t);
+if(t=="a"){var h=c.getAttribute("href")||"";if(safe(h)){e.href=h;e.target="_blank";e.rel="noopener noreferrer"}}
+else if(t=="img"){var s=c.getAttribute("src")||"";if(safe(s)||/^data:image\/(png|jpeg|webp);base64,/.test(s)){e.src=s;e.alt=c.getAttribute("alt")||""}else return}
+else if(t=="div"&&c.className=="notice")e.className="notice";
+else if(t=="td"||t=="th"){var cs=+c.getAttribute("colspan");if(cs>1&&cs<10)e.colSpan=cs}
+cleanNode(c,e);out.appendChild(e)})}
+function cleanFrag(h){var d=new DOMParser().parseFromString("<body>"+h+"</body>","text/html"),f=document.createDocumentFragment();cleanNode(d.body,f);return f}
+function fragHTML(f){var d=document.createElement("div");d.appendChild(f);return d.innerHTML}
+
+// ---------- images and uploads ----------
+function loadImg(f){return new Promise(function(r,j){var rd=new FileReader();rd.onload=function(){var i=new Image();i.onload=function(){r(i)};i.onerror=j;i.src=rd.result};rd.onerror=j;rd.readAsDataURL(f)})}
+function cv(im,W,H){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);return c}
+function tb(c,q){return new Promise(function(r){c.toBlob(r,"image/jpeg",q)})}
+async function optimize(f){var im=await loadImg(f),sc=Math.min(1,1280/Math.max(im.width,im.height)),c=cv(im,Math.round(im.width*sc),Math.round(im.height*sc)),b=await new Promise(function(r){c.toBlob(r,"image/webp",.85)});if(!b||b.type!="image/webp")b=await tb(c,.85);return(b.size<f.size||sc<1)?b:f}
+async function uploadFile(f,ext){ext=(ext||(f.name||"").split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"bin";var name="posts/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+"."+ext,r=await sb.storage.from(BUCKET).upload(name,f,{contentType:f.type||"application/octet-stream",upsert:false});if(r.error)throw new Error("Upload failed: "+r.error.message);return sb.storage.from(BUCKET).getPublicUrl(name).data.publicUrl}
+async function uploadImage(f){var b=await optimize(f);return uploadFile(b,b.type=="image/webp"?"webp":(b.type=="image/png"?"png":"jpg"))}
+
+// ---------- rich editor ----------
+function editor(par,init){var wrap=E("div"),tb2=E("div","edtb"),ed=E("div","ed"),sub=E("div","row"),rg=null;sub.hidden=true;ed.contentEditable="true";ed.setAttribute("role","textbox");ed.setAttribute("aria-multiline","true");ed.appendChild(cleanFrag(init||""));
+function sv(){var s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))rg=s.getRangeAt(0).cloneRange()}ed.onkeyup=ed.onmouseup=ed.onblur=ed.ontouchend=sv;
+function rs(){ed.focus();if(rg){var s=getSelection();s.removeAllRanges();s.addRange(rg)}}
+function ins(h){rs();if(!document.execCommand("insertHTML",false,h))ed.appendChild(cleanFrag(h));sv()}
+function ex(c,v){rs();document.execCommand(c,false,v||null);sv()}
+function bt(l,fn,t){var b=btn(l,"o s",null);b.title=t||l;b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){sub.hidden=true;fn()};tb2.appendChild(b)}
+function fileDlg(acc,cb){var i=E("input");i.type="file";i.accept=acc;i.onchange=function(){if(i.files[0])cb(i.files[0])};i.click()}
+function note(m){sub.hidden=false;sub.innerHTML="";sub.appendChild(E("span","err",m))}
+bt("H2",function(){ex("formatBlock","<h2>")},"Heading");bt("H3",function(){ex("formatBlock","<h3>")},"Sub-heading");bt("¶",function(){ex("formatBlock","<p>")},"Paragraph");bt("B",function(){ex("bold")},"Bold");bt("I",function(){ex("italic")},"Italic");bt("• List",function(){ex("insertUnorderedList")});bt("1. List",function(){ex("insertOrderedList")});
+bt("Link",function(){sv();sub.hidden=false;sub.innerHTML="";var u=inp("",300);u.placeholder="https://…";u.style.flex="1";var o=btn("Add link","s",null);o.onclick=function(){var v=u.value.trim();if(!safe(v)){u.value="";u.placeholder="Link must start with https://";return}rs();var s=getSelection();if(s.isCollapsed||!s.toString())ins('<a href="'+v.replace(/"/g,"")+'">'+v.replace(/[<>&"]/g,"")+"</a>");else ex("createLink",v);sub.hidden=true};sub.append(u,o)});
+bt("Table",function(){sv();sub.hidden=false;sub.innerHTML="";var r=inp("3",2),c=inp("2",1);r.type=c.type="number";r.style.width=c.style.width="80px";var o=btn("Insert table","s",null);o.onclick=function(){var R=Math.min(20,Math.max(1,+r.value||3)),C=Math.min(6,Math.max(1,+c.value||2)),h="<table><tbody>";for(var i=0;i<R;i++){h+="<tr>";for(var j=0;j<C;j++)h+=(i?"<td>":"<th>")+(i?"Text":"Heading")+(i?"</td>":"</th>");h+="</tr>"}ins(h+"</tbody></table><p><br></p>");sub.hidden=true};sub.append(E("span",null,"Rows"),r,E("span",null,"Columns"),c,o)});
+bt("Notice",function(){sv();var t=(getSelection().toString()||"Important notice").replace(/[<>&]/g,"");ins('<div class="notice">'+t+"</div><p><br></p>")},"Highlight important notice");
+bt("Image",function(){sv();fileDlg("image/jpeg,image/png,image/webp",async function(f){if(["image/jpeg","image/png","image/webp"].indexOf(f.type)<0||f.size>5242880){note("Use a JPG, PNG or WEBP image up to 5 MB.");return}try{note("Uploading image…");var u=await uploadImage(f);sub.hidden=true;ins('<img src="'+u+'" alt="">')}catch(x){note(x.message||"Upload failed.")}})});
+bt("PDF",function(){sv();fileDlg("application/pdf",async function(f){if(f.type!="application/pdf"||f.size>10485760){note("Use a PDF up to 10 MB.");return}try{note("Uploading PDF…");var u=await uploadFile(f,"pdf");sub.hidden=true;ins('<a href="'+u+'">PDF: '+f.name.replace(/[<>&"]/g,"")+"</a>")}catch(x){note(x.message||"Upload failed.")}})},"Add PDF link");
+bt("Clear",function(){ex("removeFormat")},"Remove formatting");
+wrap.append(tb2,sub,ed);par.appendChild(wrap);return{get:function(){return fragHTML(cleanFrag(ed.innerHTML))}}}
+
+// ---------- login and access check ----------
+var USER=null,PROF=null,ALL=[],TAB="posts",FILTER="all",QS="";
+function loginView(msg){$("root").innerHTML="";var w=E("div","w login"),c=E("form","card");c.appendChild(E("div","brand","RANZIX DIGITAL HUB"));c.appendChild(E("p","note","ONE HUB, ENDLESS SOLUTIONS."));c.appendChild(E("h2",null,"Author Login"));
+var em=field(c,"Email",inp("",120)),pw=field(c,"Password",inp("",120));em.type="email";pw.type="password";em.autocomplete="username";pw.autocomplete="current-password";
+var m=E("div","err");m.textContent=msg||"";var b=E("button","btn","Login");b.type="submit";c.append(m,b);
+c.onsubmit=async function(e){e.preventDefault();m.textContent="Signing in…";var r=await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});if(r.error){m.textContent="Login failed: "+r.error.message;return}await gate()};
+w.appendChild(c);$("root").appendChild(w)}
+
+async function gate(){var s=await sb.auth.getSession();if(!s.data.session){loginView();return}USER=s.data.session.user;
+var r=await sb.from("profiles").select("*").eq("user_id",USER.id).maybeSingle();
+if(r.error||!r.data||r.data.role!=="author"){await sb.auth.signOut();USER=null;PROF=null;loginView("Access denied. This account is not registered as an Author.");return}
+if(!r.data.is_active){await sb.auth.signOut();USER=null;PROF=null;loginView("Your Author account has been deactivated. Contact the administrator.");return}
+PROF=r.data;shell();await refresh();show("posts")}
+
+async function logout(){await sb.auth.signOut();USER=null;PROF=null;ALL=[];loginView()}
+
+// ---------- layout ----------
+function shell(){var r=$("root");r.innerHTML="";var h=E("header"),w=E("div","w");var b=E("div","brand","RANZIX DIGITAL HUB");b.appendChild(E("small",null,"AUTHOR DASHBOARD"));w.appendChild(b);w.appendChild(E("div","sp"));
+var vs=E("a","btn o s","View website");vs.href="../";w.appendChild(vs);var nm=E("span","note",PROF.full_name||USER.email);nm.style.color="#fff";w.appendChild(nm);var lo=btn("Logout","o s",logout);w.appendChild(lo);h.appendChild(w);r.appendChild(h);
+var m=E("main"),mw=E("div","w");mw.id="main";m.appendChild(mw);r.appendChild(m)}
+
+async function refresh(){var r=await sb.from("posts").select("id,status,author_id,admin_feedback,created_at,updated_at,data").eq("author_id",USER.id).order("created_at",{ascending:false}).limit(500);if(r.error){toast("Could not load posts: "+r.error.message,true);return}ALL=r.data||[]}
+
+function tabs(){var t=E("div","tabs");
+[["posts","My Posts ("+ALL.length+")"],["new","+ New post"],["profile","Profile & Password"]].forEach(function(x){var b=btn(x[1],"o"+(TAB==x[0]?" on":""),function(){show(x[0])});t.appendChild(b)});return t}
+
+function show(tab,row){TAB=tab;var m=$("main");m.innerHTML="";m.appendChild(tabs());
+if(tab=="posts")listView(m);
+else if(tab=="profile")profileView(m);
+else editorView(m,tab=="edit"?row:null);
+window.scrollTo(0,0)}
+
+function title(r){return r.data&&r.data.title||"(untitled)"}
+
+// ---------- posts list ----------
+function listView(m){m.appendChild(E("h2",null,"My posts"));var f=E("div","tabs");
+[["all","All"],["draft","Drafts"],["pending_review","Pending"],["published","Published"],["rejected","Rejected"]].forEach(function(x){var n=x[0]=="all"?ALL.length:ALL.filter(function(p){return p.status==x[0]}).length;f.appendChild(btn(x[1]+" ("+n+")","s o"+(FILTER==x[0]?" on":""),function(){FILTER=x[0];show("posts")}))});m.appendChild(f);
+var q=inp(QS,60);q.type="search";q.placeholder="Search your posts…";m.appendChild(q);var box=E("div");m.appendChild(box);
+function draw(){box.innerHTML="";var n=0;ALL.forEach(function(r){if(FILTER!="all"&&r.status!=FILTER)return;if(QS&&(title(r)+" "+cname(r.data.cat)).toLowerCase().indexOf(QS.toLowerCase())<0)return;n++;
+var c=E("div","card"),top=E("div","row"),g=E("div","grow");g.appendChild(E("b",null,title(r)));
+var s=E("div","note");s.appendChild(document.createTextNode(cname(r.data.cat)+" · "));s.appendChild(E("span","pill "+r.status,STLabel(r.status)));g.appendChild(s);
+top.appendChild(g);top.appendChild(btn(r.status=="published"?"View":"Edit","s",function(){show("edit",r)}));c.appendChild(top);
+if(r.status=="rejected"&&r.admin_feedback){c.appendChild(E("div","fbbox","Admin feedback: "+r.admin_feedback))}
+box.appendChild(c)});if(!n)box.appendChild(E("p","note","No posts found. Click “+ New post” to write your first article."))}
+q.oninput=function(){QS=q.value.trim();draw()};draw()}
+
+// ---------- profile & password ----------
+function profileView(m){m.appendChild(E("h2",null,"Profile & Password"));
+var pc=E("div","card");pc.appendChild(E("h3",null,"Change Password"));
+pc.appendChild(E("p","note","If you logged in with a temporary password, set your own strong password here."));
+var p1=field(pc,"New password (min 8 characters)",inp("",120)),p2=field(pc,"Confirm new password",inp("",120));p1.type=p2.type="password";
+var pm=E("div","err"),pb=btn("Update password","",async function(){pm.className="err";pm.textContent="";
+if(p1.value.length<8){pm.textContent="Password must be at least 8 characters.";return}
+if(p1.value!==p2.value){pm.textContent="Both passwords do not match.";return}
+pb.disabled=true;pm.textContent="Updating…";var r=await sb.auth.updateUser({password:p1.value});pb.disabled=false;
+if(r.error){pm.textContent=r.error.message;return}
+p1.value=p2.value="";pm.className="ok";pm.textContent="Password updated ✓";toast("Password changed ✓")});
+pc.append(pm,pb);m.appendChild(pc);
+
+var fc=E("div","card");fc.appendChild(E("h3",null,"Author Profile"));
+var nm=field(fc,"Full name",inp(PROF.full_name,80)),dg=field(fc,"Designation",inp(PROF.designation,80)),bo=field(fc,"Biography",ta(PROF.bio,3));
+var av=E("input");av.type="file";av.accept="image/jpeg,image/png,image/webp";field(fc,"Profile photo (JPG, PNG or WEBP, max 5 MB)",av);
+if(PROF.avatar_url){var img=E("img","pv");img.src=PROF.avatar_url;fc.appendChild(img)}
+var fm=E("div","err"),fb=btn("Save profile","",async function(){fm.textContent="Saving…";fb.disabled=true;
+try{var url=PROF.avatar_url||null,fl=av.files[0];if(fl){if(["image/jpeg","image/png","image/webp"].indexOf(fl.type)<0||fl.size>5242880)throw new Error("Photo must be JPG, PNG or WEBP up to 5 MB.");url=await uploadImage(fl)}
+var full=nm.value.trim()||PROF.full_name,des=dg.value.trim()||null,bio=bo.value.trim()||null;
+var u=await sb.from("profiles").update({full_name:full,designation:des,bio:bio,avatar_url:url,updated_at:new Date().toISOString()}).eq("user_id",USER.id);
+if(u.error)throw new Error(u.error.message);
+PROF.full_name=full;PROF.designation=des;PROF.bio=bio;PROF.avatar_url=url;toast("Profile saved ✓");shell();show("profile")}catch(e){fm.textContent=e.message}finally{fb.disabled=false}});
+fc.append(fm,fb);m.appendChild(fc)}
+
+// ---------- post editor ----------
+function editorView(m,row){var isNew=!row,d=row?JSON.parse(JSON.stringify(row.data)):{},status=row?row.status:"draft",id=row?row.id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+var locked=(status=="published"||status=="pending_review");
+m.appendChild(E("h2",null,isNew?"New post":(locked?"View post":"Edit post")));
+if(row){var sp=E("p","note");sp.appendChild(document.createTextNode("Status: "));sp.appendChild(E("span","pill "+status,STLabel(status)));m.appendChild(sp);
+if(status=="rejected"&&row.admin_feedback)m.appendChild(E("div","fbbox","Admin feedback: "+row.admin_feedback));
+if(status=="pending_review")m.appendChild(E("div","notice","This post is waiting for Admin review. You can edit it again if Admin sends it back."));
+if(status=="published")m.appendChild(E("div","notice","This post is live on the website. Contact Admin if changes are needed."))}
+
+var f=E("form");f.noValidate=true;m.appendChild(f);
+var ti=field(f,"Post title",inp(d.title,200)),cat=field(f,"Category",E("select"));CATS.forEach(function(c){var o=E("option",null,c[1]);o.value=c[0];cat.appendChild(o)});cat.value=d.cat||"jobs";
+var ug=E("div"),us=field(ug,"University",E("select")),uo=field(ug,"University name (if Other)",inp("",80)),ut=field(ug,"University post type",E("select"));
+[["","— Select university —"]].concat(UNI.map(function(x){return[x,x]})).concat([["__other","Other university"]]).forEach(function(x){var o=E("option",null,x[1]);o.value=x[0];us.appendChild(o)});
+[["","— Select type —"]].concat(UTY.map(function(x){return[x,x]})).forEach(function(x){var o=E("option",null,x[1]);o.value=x[0];ut.appendChild(o)});
+us.value=UNI.indexOf(d.uni)>-1?d.uni:(d.uni?"__other":"");uo.value=(d.uni&&UNI.indexOf(d.uni)<0)?d.uni:"";ut.value=d.utype||"";f.appendChild(ug);cat.onchange=function(){ug.hidden=cat.value!="university"};ug.hidden=cat.value!="university";
+var su=field(f,"Short description / introduction",ta(d.summary,3));
+
+// image
+var g1=E("div","card");g1.appendChild(E("h3",null,"Featured image (JPG, PNG or WEBP, max 5 MB)"));var st={img:d.img||"",file:null,pdf:d.pdf||"",pname:d.pdfName||"",pfile:null},prev=st.img;
+var pv=E("img","pv");pv.alt="";var i1=E("input");i1.type="file";i1.accept="image/jpeg,image/png,image/webp";var m1=E("div","err"),rb=btn("Remove image","o s",null);
+function sp1(){pv.hidden=!prev;if(prev)pv.src=prev;rb.hidden=!prev||locked}sp1();
+i1.onchange=function(){m1.textContent="";var fl=i1.files[0];if(!fl)return;if(["image/jpeg","image/png","image/webp"].indexOf(fl.type)<0){m1.textContent="Only JPG, PNG or WEBP images.";i1.value="";return}if(fl.size>5242880){m1.textContent="Image is larger than 5 MB.";i1.value="";return}st.file=fl;var rd=new FileReader();rd.onload=function(){prev=rd.result;sp1()};rd.readAsDataURL(fl)};
+rb.onclick=function(){st.img="";st.file=null;prev="";i1.value="";sp1()};g1.append(pv,i1,rb,m1);f.appendChild(g1);
+
+// pdf
+var g2=E("div","card");g2.appendChild(E("h3",null,"Notification PDF (max 10 MB)"));var nm=E("div"),i2=E("input");i2.type="file";i2.accept="application/pdf";var m2=E("div","err"),rp=btn("Remove PDF","o s",null);
+function sp2(){nm.textContent="";var n=st.pfile?st.pfile.name:(st.pdf?(st.pname||"Notification PDF"):"");if(n){if(!st.pfile&&safe(st.pdf)){var a=E("a",null,n);a.href=st.pdf;a.target="_blank";a.rel="noopener";nm.appendChild(a)}else nm.textContent=n}else nm.textContent="No PDF attached";rp.hidden=!(st.pfile||st.pdf)||locked}sp2();
+i2.onchange=function(){m2.textContent="";var fl=i2.files[0];if(!fl)return;if(fl.type!="application/pdf"){m2.textContent="Only PDF files are allowed here.";i2.value="";return}if(fl.size>10485760){m2.textContent="PDF is larger than 10 MB.";i2.value="";return}st.pfile=fl;sp2()};
+rp.onclick=function(){st.pdf="";st.pname="";st.pfile=null;i2.value="";sp2()};g2.append(nm,i2,rp,m2);f.appendChild(g2);
+
+// sections
+f.appendChild(E("h3",null,"Article sections"));f.appendChild(E("p","note","Rename any heading, add your own sections, reorder or delete them. Empty sections are not shown on the website."));
+var dl=E("datalist");dl.id="hlist";["Short Information","Important Dates","Application Fee","Age Limit","Educational Qualification","Required Documents","How to Apply","Full Details","Selection Process","Vacancy Details","Salary Details","Exam Pattern","Counselling Process","Helpline Details"].forEach(function(x){var o=E("option");o.value=x;dl.appendChild(o)});f.appendChild(dl);
+var S=[],secBox=E("div");f.appendChild(secBox);
+function paint(){secBox.innerHTML="";S.forEach(function(s,i){s.up.disabled=i==0||locked;s.dn.disabled=i==S.length-1||locked;secBox.appendChild(s.el)})}
+function addSec(t,h){var s={},el=E("div","card sec"),hd=E("div","row");s.ti=inp(t||"",150);s.ti.placeholder="Section heading (e.g. Important Dates)";s.ti.setAttribute("list","hlist");s.ti.className="grow";
+s.up=btn("↑","o s",function(){var i=S.indexOf(s);if(i>0){S.splice(i,1);S.splice(i-1,0,s);paint()}});s.dn=btn("↓","o s",function(){var i=S.indexOf(s);if(i<S.length-1){S.splice(i,1);S.splice(i+1,0,s);paint()}});
+var dx=btn("Delete","o s",null);two(dx,"Tap again to delete",function(){S.splice(S.indexOf(s),1);paint()});hd.append(s.ti,s.up,s.dn,dx);var ew=E("div");s.ed=editor(ew,h||"");s.el=el;el.append(hd,ew);S.push(s);paint()}
+(Array.isArray(d.sections)?d.sections:[]).forEach(function(x){addSec(x.t,x.h)});
+if(!locked)f.appendChild(btn("+ Add New Section","sky",function(){addSec("","");S[S.length-1].ti.focus()}));
+
+// links
+f.appendChild(E("h3",null,"Important links"));f.appendChild(E("p","note","Only links you add are shown. Links must start with https://"));
+var L=[],lb=E("div");f.appendChild(lb);
+function addLink(l,u){var r=E("div","row"),a=inp(l||"",80),b=inp(u||"",300);a.placeholder="Label (e.g. Apply Online)";b.placeholder="https://…";a.className="grow";b.className="grow";var x=btn("✕","o s",function(){L.splice(L.indexOf(o),1);r.remove()});var o={a:a,b:b};L.push(o);r.append(a,b,x);lb.appendChild(r)}
+(Array.isArray(d.links)?d.links:[]).forEach(function(x){addLink(x.l,x.u)});
+if(!locked)f.appendChild(btn("+ Add link","o s",function(){addLink("","")}));
+
+// meta
+f.appendChild(E("h3",null,"SEO & Dates"));var today=new Date().toISOString().slice(0,10);
+var dt=field(f,"Publish date",inp(d.date||today,10)),se=field(f,"SEO title (optional)",inp(d.seoT,120)),sd=field(f,"SEO description (optional)",ta(d.seoD,2));dt.type="date";
+var msg=E("div","err");f.appendChild(msg);
+
+async function collect(){if(ti.value.trim().length<5)throw new Error("Enter a title (at least 5 characters).");
+var isU=cat.value=="university",uni=isU?(us.value=="__other"?uo.value.trim():us.value):"";if(isU&&!uni)throw new Error("Select the university.");
+var links=[];for(var i=0;i<L.length;i++){var l=L[i].a.value.trim(),u=L[i].b.value.trim();if(!l&&!u)continue;if(!l||!safe(u))throw new Error("Each link needs a label and an https:// address.");links.push({l:l,u:u})}
+msg.textContent="Uploading…";if(st.file){st.img=await uploadImage(st.file);st.file=null}if(st.pfile){st.pdf=await uploadFile(st.pfile,"pdf");st.pname=st.pfile.name;st.pfile=null}
+var o=Object.assign({},d);delete o.sample;
+Object.assign(o,{id:id,cat:cat.value,uni:uni,utype:isU?ut.value:"",title:ti.value.trim(),summary:su.value.trim(),img:st.img,pdf:st.pdf,pdfName:st.pname,
+sections:S.map(function(s){return{t:s.ti.value.trim(),h:s.ed.get()}}),links:links,author:PROF.full_name||"RANZIX DIGITAL HUB",author_slug:PROF.slug||"",date:dt.value||today,upd:today,seoT:se.value.trim(),seoD:sd.value.trim()});return o}
+
+async function save(submitForReview){var b=[].slice.call(f.querySelectorAll("button"));b.forEach(function(x){x.disabled=true});
+try{var o=await collect();msg.textContent="Saving…";var nextStatus=submitForReview?"pending_review":"draft";var r;
+if(isNew&&!row)r=await sb.from("posts").insert({id:id,author_id:USER.id,data:o,status:nextStatus});
+else r=await sb.from("posts").update({data:o,status:nextStatus,updated_at:new Date().toISOString()}).eq("id",id).eq("author_id",USER.id);
+if(r.error)throw new Error(r.error.message);
+toast(submitForReview?"Submitted for Admin review ✓":"Draft saved ✓");await refresh();show("posts")}catch(e){msg.textContent="";toast(e.message||String(e),true)}finally{b.forEach(function(x){x.disabled=false})}}
+
+var bar=E("div","row");
+if(!locked){
+  bar.appendChild(btn("Save draft","o",function(){save(false)}));
+  bar.appendChild(btn("Submit for review","sky",function(){save(true)}));
+  if(row&&status=="draft"){var dd=btn("Delete draft","o",null);two(dd,"Tap again to delete",async function(){var x=await sb.from("posts").delete().eq("id",id).eq("author_id",USER.id);if(x.error){toast(x.error.message,true);return}toast("Deleted");await refresh();show("posts")});bar.appendChild(dd)}
+}
+bar.appendChild(btn("Back","o",function(){show("posts")}));f.appendChild(bar);f.onsubmit=function(e){e.preventDefault()}}
+
+boot();
+async function boot(){try{await gate()}catch(e){loginView("Could not connect. Check your internet and try again.")}}
+</script>
+</body>
+</html>
