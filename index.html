@@ -11,20 +11,39 @@
 :root{--blue:#123B69;--sky:#42B9E8;--bg:#fff;--silver:#EEF1F5;--ink:#14202e;--mute:#566274;--line:#D9DFE7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1522;--silver:#13213a;--ink:#e8eef6;--mute:#9db0c6;--line:#243553;--blue:#7fb4ec}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0c1522;--silver:#13213a;--ink:#e8eef6;--mute:#9db0c6;--line:#243553;--blue:#7fb4ec}
-html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px));scroll-behavior:smooth}
+html{scroll-padding-top:calc(118px + env(safe-area-inset-top,0px));scroll-behavior:smooth}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Mukta",system-ui,sans-serif;font-size:17px;line-height:1.6}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#123B69;z-index:10}
 a{color:inherit}
 .w{max-width:1280px;margin:0 auto;padding:0 24px}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:12px;height:60px}
-.logo{font-weight:800;color:var(--blue);text-decoration:none;font-size:20px;letter-spacing:.02em}
-.logo b{background:var(--blue);color:#fff;border-radius:6px;padding:1px 7px;margin-right:8px;font-size:15px}
-nav{margin-left:auto;display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
-nav a{text-decoration:none;color:var(--mute);font-weight:600;font-size:15px}
-.lang{border:1px solid var(--blue);background:none;color:var(--blue);border-radius:20px;padding:3px 12px;font:600 14px Mukta;cursor:pointer}
+
+/* Header with RDH brand colors */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(18,59,105,.08)}
+.h-top{background:#123B69;color:#fff;border-bottom:3px solid #42B9E8}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .h-top{background:#0a1a30}}
+:root[data-theme="dark"] .h-top{background:#0a1a30}
+.h-top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;padding:6px 0}
+.h-brand{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.logo{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:800;color:#fff;text-decoration:none;font-size:22px;letter-spacing:.02em;line-height:1.1}
+.logo b{background:#42B9E8;color:#06304a;border-radius:7px;padding:2px 8px;font-size:15px;font-weight:800}
+.logo span{display:block}
+.logo small{display:block;font-size:10px;letter-spacing:.2em;color:#d6f1fc;font-weight:600}
+.h-sub{font-size:12.5px;color:#e8f6fd;margin-top:2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.h-soc{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.h-soc a{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(66,185,232,.55);color:#fff;text-decoration:none;display:grid;place-items:center;font-size:12px;font-weight:800;transition:background .2s,transform .2s}
+.h-soc a:hover{background:#42B9E8;color:#06304a;transform:translateY(-1px)}
+
+.h-nav-wrap{background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:center;gap:4px;min-height:46px;position:relative}
+nav{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px;padding:11px 14px;border-bottom:3px solid transparent;border-right:1px solid var(--line);transition:background .15s,color .15s,border-color .15s}
+nav a:last-child{border-right:none}
+nav a:hover,nav a.act{background:var(--silver);color:var(--blue);border-bottom-color:#42B9E8}
+.lang{border:1px solid var(--blue);background:none;color:var(--blue);border-radius:20px;padding:3px 12px;font:600 13.5px Mukta;cursor:pointer;margin-left:10px;flex-shrink:0}
+.lang:hover{background:var(--silver)}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
 .hero{padding:44px 0 36px;display:grid;gap:28px}
 @media(min-width:760px){.hero{grid-template-columns:1.2fr 1fr;align-items:center;padding:64px 0}}
 .tag{color:var(--blue);font-weight:800;letter-spacing:.06em;font-size:15px;margin:0}
@@ -66,7 +85,7 @@ footer p{margin:.3em 0}
 .wa svg{width:30px;height:30px;fill:#fff}
 
 html,body{overflow-x:hidden;max-width:100%}img,svg{max-width:100%}
-.burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:42px;height:40px;color:var(--blue);cursor:pointer}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:42px;height:38px;color:var(--blue);cursor:pointer}
 .burger svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2}
 .ic{width:48px;height:48px;border-radius:12px;background:var(--blue);display:grid;place-items:center;margin-bottom:12px}
 .ic svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -85,10 +104,15 @@ dialog h3{margin:0 0 8px;color:var(--blue)}
 .adm table{width:100%;border-collapse:collapse;font-size:14.5px}.adm td,.adm th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
 .adm .sc{overflow-x:auto}.adm select,.adm input{width:auto;padding:5px 8px}
 .pill{display:inline-block;border-radius:20px;padding:2px 12px;background:var(--silver);border:1px solid var(--sky);font-weight:600}
-@media(max-width:720px){
-.burger{display:block;order:3}.lang{margin-left:auto;order:2}
-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 24px 12px;margin:0;overflow:visible}
-nav.open{display:flex}nav a{padding:12px 0;font-size:17px;border-bottom:1px solid var(--line)}
+
+@media(max-width:900px){
+.h-soc{display:none}
+.bar{justify-content:space-between}
+.burger{display:grid;place-items:center;order:3}
+.lang{margin-left:auto;order:2}
+nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:4px 24px 10px;z-index:15}
+nav.open{display:flex}
+nav a{padding:11px 4px;font-size:16px;border-right:none;border-bottom:1px solid var(--line)}
 section{padding:30px 0}.hero{padding:26px 0 24px;gap:18px}.hub{max-width:260px}
 .btns .btn{flex:1 1 100%;text-align:center}form,.out{max-width:100%}.grid{grid-template-columns:1fr}
 .logo{font-size:18px}body{font-size:16px}}
@@ -103,9 +127,14 @@ section{padding:30px 0}.hero{padding:26px 0 24px;gap:18px}.hub{max-width:260px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.btn.s{padding:4px 12px;font-size:14px}
 h2.pg{margin-bottom:16px}
 
-.logo{display:flex;align-items:center;gap:8px;line-height:1.05}.logo b{margin:0}.logo span{display:block}.logo small{display:block;font-size:9.5px;letter-spacing:.2em;color:var(--mute);font-weight:600}
-.sbar{position:relative;padding-top:10px;padding-bottom:2px}.sbar input{padding:12px 16px;border-radius:30px;border:2px solid var(--sky)}
-.sres{position:absolute;left:24px;right:24px;top:100%;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-height:60vh;overflow:auto}.sres a{display:block;padding:10px 14px;text-decoration:none;border-bottom:1px solid var(--line);font-size:15px}.sres small{color:var(--mute)}
+/* Centered pill search bar matching reference layout with RDH colors */
+.sbar{position:relative;padding-top:16px;padding-bottom:8px;display:flex;justify-content:center}
+.sbox{position:relative;display:flex;align-items:center;width:100%;max-width:680px;background:var(--bg);border:2px solid var(--sky);border-radius:999px;overflow:hidden;box-shadow:0 3px 12px rgba(18,59,105,.08)}
+.sbox input{flex:1;border:none!important;border-radius:0!important;padding:11px 18px!important;font-size:16px;background:transparent!important;color:var(--ink)!important;outline:none!important}
+.sbtn{border:none;background:#123B69;color:#fff;padding:0 22px;height:46px;display:grid;place-items:center;cursor:pointer;font-size:16px;font-weight:700;flex-shrink:0}
+.sbtn:hover{background:#0e2e52}
+.sres{position:absolute;left:50%;transform:translateX(-50%);width:100%;max-width:680px;top:calc(100% - 4px);z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-height:60vh;overflow:auto}.sres a{display:block;padding:10px 14px;text-decoration:none;border-bottom:1px solid var(--line);font-size:15px}.sres small{color:var(--mute)}
+
 .mq{display:flex;align-items:center;background:#123B69;color:#fff;border-radius:10px;overflow:hidden;margin:12px 0}.mq b{background:#42B9E8;color:#06304a;padding:9px 12px;white-space:nowrap;font-size:14px;z-index:1}.mq .tr{overflow:hidden;flex:1}.mq .in{display:inline-flex;gap:40px;white-space:nowrap;padding-left:100%;animation:mq 45s linear infinite}.mq:hover .in,.mq:active .in{animation-play-state:paused}.mq a{color:#fff;text-decoration:none}@keyframes mq{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.mq .in{animation:none;padding-left:10px}.mq .tr{overflow-x:auto}.nw{animation:none}}
 .soc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 6px}.soc .btn{text-align:center;padding:12px 8px;font-size:15px;line-height:1.25}.btn.sky{background:#42B9E8;border-color:#42B9E8;color:#06304a}
@@ -120,7 +149,6 @@ h2.sh{margin:26px 0 12px;font-size:22px}
 .tbl{width:100%;border-collapse:collapse;margin:8px 0}.tbl th{background:#123B69;color:#fff;text-align:left;padding:8px 10px}.tbl td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
 .tool{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;background:var(--silver);display:grid;gap:12px}.tool h3{margin:0}
 .tban{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,#123B69,#1d5a98);color:#fff;border-radius:14px;padding:18px 20px;margin-top:22px}.tban h3{margin:0 0 4px}.tban p{margin:0;opacity:.9;font-size:15px}.tban .btn{background:#42B9E8;border-color:#42B9E8;color:#06304a}
-@media(max-width:720px){.sres{left:24px;right:24px}.logo{font-size:17px}}
 [hidden]{display:none!important}
 :root:not([data-theme="light"]) .btn.g{color:#fff}
 .pb,.card,.fc,.item{transition:box-shadow .2s,transform .2s}.pb:hover,.card:hover,.fc:hover,.item:hover{box-shadow:0 4px 14px rgba(18,59,105,.2)}
@@ -144,15 +172,45 @@ h2.sh{margin:26px 0 12px;font-size:22px}
 </style>
 <style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
 <body>
-<header><div class="w bar">
-<a class="logo" href="#home" aria-label="RANZIX DIGITAL HUB"><b>RDH</b><span>RANZIX<small>DIGITAL HUB</small></span></a>
-<button class="lang" id="lang" aria-label="Change language">English</button>
-<button class="burger" id="bg" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
-<nav aria-label="Main" id="nv">
-<a href="#home" data-i="n_home">होम</a><a href="#jobs" data-i="n_jobs">नवीनतम नौकरी</a><a href="#admit" data-i="n_admit">एडमिट कार्ड</a><a href="#results" data-i="n_results">रिजल्ट</a><a href="#admissions" data-i="n_adm">एडमिशन</a><a href="#university" data-i="n_univ">विश्वविद्यालय अपडेट</a><a href="#scholarships" data-i="n_sch">स्कॉलरशिप</a><a href="#schemes" data-i="n_schemes">सरकारी योजना</a><a href="#services" data-i="n_serv">डिजिटल सेवाएं</a><a href="#tools" data-i="n_tools">स्टूडेंट टूल्स</a>
-</nav>
-</div></header>
-<div class="w sbar"><input id="sq" type="search" aria-label="Search" autocomplete="off" maxlength="60" placeholder="परीक्षा, रिजल्ट, फॉर्म खोजें…"><div class="sres" id="sr" hidden=""></div></div>
+<header>
+  <div class="h-top">
+    <div class="w h-top-in">
+      <div style="width:110px;flex-shrink:0" class="h-soc" aria-hidden="true"></div>
+      <div class="h-brand">
+        <a class="logo" href="#home" aria-label="RANZIX DIGITAL HUB"><b>RDH</b><span>RANZIX<small>DIGITAL HUB</small></span></a>
+        <div class="h-sub" data-i="h_tag">ONE HUB, ENDLESS SOLUTIONS. · आपका विश्वसनीय डिजिटल सेवा साथी</div>
+      </div>
+      <div class="h-soc" aria-label="Social Channels">
+        <a href="https://whatsapp.com/channel/0029VbEkX3j6RGJPM8Xb230s" target="_blank" rel="noopener noreferrer" title="WhatsApp Channel" aria-label="WhatsApp Channel">W</a>
+        <a href="https://t.me/ranzixdigitalhub" target="_blank" rel="noopener noreferrer" title="Telegram Channel" aria-label="Telegram Channel">T</a>
+        <a href="https://www.instagram.com/ranzixdigitalhub?lqvp=cTAzb211aHhnMzJs" target="_blank" rel="noopener noreferrer" title="Instagram Page" aria-label="Instagram Page">IG</a>
+      </div>
+    </div>
+  </div>
+  <div class="h-nav-wrap">
+    <div class="w bar">
+      <button class="burger" id="bg" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+      <nav aria-label="Main" id="nv">
+        <a href="#home" data-i="n_home">होम</a>
+        <a href="#jobs" data-i="n_jobs">नवीनतम नौकरी</a>
+        <a href="#results" data-i="n_results">रिजल्ट</a>
+        <a href="#admit" data-i="n_admit">एडमिट कार्ड</a>
+        <a href="#university" data-i="n_univ">विश्वविद्यालय अपडेट</a>
+        <a href="#schemes" data-i="n_schemes">सरकारी योजना</a>
+        <a href="#scholarships" data-i="n_sch">स्कॉलरशिप</a>
+        <a href="#tools" data-i="n_tools">स्टूडेंट टूल्स</a>
+      </nav>
+      <button class="lang" id="lang" aria-label="Change language">English</button>
+    </div>
+  </div>
+</header>
+<div class="w sbar">
+  <div class="sbox">
+    <input id="sq" type="search" aria-label="Search" autocomplete="off" maxlength="60" placeholder="परीक्षा, रिजल्ट, फॉर्म खोजें…">
+    <button class="sbtn" id="sbq" type="button" aria-label="Search">🔍</button>
+  </div>
+  <div class="sres" id="sr" hidden=""></div>
+</div>
 <main>
 <div data-v="home" hidden=""><div class="w">
 <div class="mq" id="mq"></div>
@@ -217,6 +275,7 @@ function X(a,b){return cur=="hi"?b:a}
 function wa(t){return"https://wa.me/"+WA+"?text="+encodeURIComponent(t)}
 function safe(u){return/^https:\/\//.test(u||"")||/^\/_blob\//.test(u||"")||/^\.\/[\w\/-]+\.(jpg|jpeg|png|webp|pdf)$/i.test(u||"")}
 var I={n_home:["Home","होम"],n_updates:["Latest Updates","ताज़ा अपडेट"],n_jobs:["Government Jobs","सरकारी नौकरी"],n_admit:["Admit Card","एडमिट कार्ड"],n_results:["Results","रिजल्ट"],n_adm:["Admissions","एडमिशन"],n_sch:["Scholarships","स्कॉलरशिप"],n_serv:["Digital Services","डिजिटल सेवाएं"],n_about:["About Us","हमारे बारे में"],n_contact:["Contact Us","संपर्क करें"],
+h_tag:["ONE HUB, ENDLESS SOLUTIONS. · Your Trusted Digital Service Partner","ONE HUB, ENDLESS SOLUTIONS. · आपका विश्वसनीय डिजिटल सेवा साथी"],
 h_head:["Your Trusted Digital Service Partner.","आपका विश्वसनीय डिजिटल सेवा साथी।"],h_intro:["Your one trusted centre for all digital services. No more running from place to place for jobs, admissions, scholarships, government documents and other online services.","आपकी सभी डिजिटल सेवाओं का एक विश्वसनीय केंद्र। नौकरी, एडमिशन, स्कॉलरशिप, सरकारी दस्तावेज एवं अन्य ऑनलाइन सेवाओं के लिए अब अलग-अलग जगह भटकने की जरूरत नहीं।"],
 b_upd:["Latest Updates","ताज़ा अपडेट"],b_serv:["Digital Services","डिजिटल सेवाएं"],b_enq:["Send Enquiry","पूछताछ भेजें"],b_wa:["Contact on WhatsApp","WhatsApp पर संपर्क करें"],
 h_cats:["Categories","श्रेणियां"],h_feat:["Featured","खास अपडेट"],h_late:["Latest Updates","ताज़ा अपडेट"],h_all:["View all updates","सभी अपडेट देखें"],h_sv:["Digital Services","डिजिटल सेवाएं"],h_svp:["Help with certificates, forms, admissions, scholarships, PDF and printing. Contact us on WhatsApp or send an enquiry.","सर्टिफिकेट, फॉर्म, एडमिशन, स्कॉलरशिप, PDF और प्रिंटिंग में सहायता। WhatsApp पर संपर्क करें या पूछताछ भेजें।"],
@@ -315,6 +374,7 @@ function isNew(p){return p.isNew||(p.date&&(Date.now()-new Date(p.date+"T00:00:0
 function badges(par,p){if(isNew(p))par.appendChild(E("span","nw","New"));if(p.sample)par.appendChild(E("span","smp",X("Sample","नमूना")))}
 function item(p){var a=E("a","item");a.href="#post-"+p.id;var m=E("small");m.appendChild(E("span","bdg",cname(p.cat)));if(p.uni)m.appendChild(E("span","bdg",p.uni));if(p.date)m.appendChild(document.createTextNode("  "+fdate(p.date)));badges(m,p);if(safe(p.img)){var t=E("img");t.src=p.img;t.alt="";t.style.cssText="width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-bottom:8px";a.appendChild(t)}a.appendChild(m);a.appendChild(E("b",null,p.title));return a}
 function ext(a,u){if(/^https:/.test(u)){a.target="_blank";a.rel="noopener noreferrer"}}
+function setActiveNav(){var h=(location.hash||"#home").split("-")[0];document.querySelectorAll("#nv a").forEach(function(a){a.classList.toggle("act",a.getAttribute("href")===h)})}
 function renderHome(){document.title=TT;
 var all=sorted(function(){return true}),top=all.filter(function(p){return p.featured}).concat(all.filter(function(p){return!p.featured})).slice(0,10),mq=$("mq");mq.innerHTML="";mq.appendChild(E("b",null,X("Today's Top Updates","आज के टॉप अपडेट")));
 var tr=E("div","tr"),inn=E("div","in");(top.length?top:[{title:X("Welcome to RANZIX DIGITAL HUB","RANZIX DIGITAL HUB में आपका स्वागत है"),id:""}]).forEach(function(p){var a=E("a",null,"▶ "+p.title);a.href=p.id?"#post-"+p.id:"#services";inn.appendChild(a)});tr.appendChild(inn);mq.appendChild(tr);
@@ -331,7 +391,7 @@ var pg=$("pg");pg.innerHTML="";PB.forEach(function(c,i){var bx=E("div","pb"),h=E
 var l=sorted(function(p){return c[3][0]=="*"||c[3].indexOf(p.cat)>-1}).slice(0,10),u=E("ul");if(!l.length)u.appendChild(E("li",null,X("No updates yet.","अभी कोई अपडेट नहीं।")));l.forEach(function(p){var li=E("li"),a=E("a",null,p.title);a.href="#post-"+p.id;if(safe(p.img)){var t=E("img","th");t.src=p.img;t.alt="";li.appendChild(t)}if(p.uni){li.appendChild(E("span","bdg",p.uni));li.appendChild(document.createTextNode(" "))}li.appendChild(a);badges(li,p);u.appendChild(li)});bx.appendChild(u);
 var m=E("div","more");var a=E("a","btn o s",X("View More","और देखें"));a.href="#"+c[4];m.appendChild(a);bx.appendChild(m);pg.appendChild(bx)})}
 function route(){var h=(location.hash||"#home").slice(1)||"home",st=["home","about","contact"],A=$("app");$("sr").hidden=true;$("disc").hidden=(h=="admin");$("nv").classList.remove("open");setMeta(DEFD);var ldo=$("ldp");if(ldo)ldo.remove();
-document.querySelectorAll("[data-v]").forEach(function(e){e.hidden=e.dataset.v!=h});var stat=st.indexOf(h)>-1;A.hidden=stat;A.innerHTML="";window.scrollTo(0,0);
+document.querySelectorAll("[data-v]").forEach(function(e){e.hidden=e.dataset.v!=h});var stat=st.indexOf(h)>-1;A.hidden=stat;A.innerHTML="";window.scrollTo(0,0);setActiveNav();
 if(h=="home")renderHome();else if(stat)document.title=TT;
 else if(h=="updates"||h=="others"||CATS.some(function(c){return c[0]==h})){var t=h=="updates"?X("Latest Updates","ताज़ा अपडेट"):(h=="others"?X("Other Updates","अन्य अपडेट"):cname(h));A.appendChild(E("h2","pg",t));var box=E("div"),emp=X("No updates in this category yet.","इस श्रेणी में अभी कोई अपडेट नहीं।"),pred=function(p){return h=="updates"||(h=="others"?OTH.indexOf(p.cat)>-1:p.cat==h)};
 if(h=="university"){var us=E("select");us.style.marginBottom="12px";us.setAttribute("aria-label","University");var al=E("option",null,X("All universities","सभी विश्वविद्यालय"));al.value="";us.appendChild(al);var seen={};D.posts.forEach(function(p){if(p.cat=="university"&&p.uni&&!seen[p.uni]){seen[p.uni]=1;var o=E("option",null,p.uni);o.value=p.uni;us.appendChild(o)}});A.appendChild(us);us.onchange=function(){fill(box,sorted(function(p){return pred(p)&&(!us.value||p.uni==us.value)}),emp)}}
@@ -340,11 +400,13 @@ else if(h.indexOf("post-")==0)post(A,h.slice(5));else if(h=="services")services(
 function tbl(heads,rows){var t=E("table","tbl"),r=t.insertRow();heads.forEach(function(h){var c=document.createElement("th");c.textContent=h;r.appendChild(c)});rows.forEach(function(x){var q=t.insertRow();x.forEach(function(v){q.insertCell().textContent=v})});var w=E("div");w.style.overflowX="auto";w.appendChild(t);return w}
 function lines(t){return(t||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)}
 function TBD(){return X("To be updated","जल्द अपडेट होगा")}
-$("sq").oninput=function(){var q=this.value.trim().toLowerCase(),b=$("sr");b.innerHTML="";if(q.length<2){b.hidden=true;return}
+function runSearch(){var q=$("sq").value.trim().toLowerCase(),b=$("sr");b.innerHTML="";if(q.length<2){b.hidden=true;return}
 var hit=[];D.posts.forEach(function(p){if((p.title+" "+(p.summary||"")+" "+cname(p.cat)+" "+(p.uni||"")+" "+(p.utype||"")+" "+(p.info||"")).toLowerCase().indexOf(q)>-1)hit.push([p.title,"#post-"+p.id,cname(p.cat)])});
 svcs().forEach(function(s){if((s.n.en+" "+s.n.hi).toLowerCase().indexOf(q)>-1)hit.push([sn(s),"#svc-"+s.k,X("Digital Service","डिजिटल सेवा")])});
 hit.slice(0,10).forEach(function(x){var a=E("a",null,x[0]);a.href=x[1];a.appendChild(E("small",null,"  · "+x[2]));a.onclick=function(){b.hidden=true;$("sq").value=""};b.appendChild(a)});
-if(!hit.length)b.appendChild(E("a",null,X("No match. Ask us on WhatsApp.","कुछ नहीं मिला। WhatsApp पर पूछें।"))).href=wa("Hello RANZIX, I am looking for: "+this.value);b.hidden=false};
+if(!hit.length)b.appendChild(E("a",null,X("No match. Ask us on WhatsApp.","कुछ नहीं मिला। WhatsApp पर पूछें।"))).href=wa("Hello RANZIX, I am looking for: "+$("sq").value);b.hidden=false}
+$("sq").oninput=runSearch;
+$("sbq").onclick=function(){if(!$("sq").value.trim()){$("sq").focus();return}runSearch()};
 document.addEventListener("click",function(e){if(!e.target.closest(".sbar"))$("sr").hidden=true});
 function loadImg(f){return new Promise(function(r,j){var rd=new FileReader();rd.onload=function(){var i=new Image();i.onload=function(){r(i)};i.onerror=j;i.src=rd.result};rd.onerror=j;rd.readAsDataURL(f)})}
 function cv(im,W,H){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);return c}
