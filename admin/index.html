@@ -121,10 +121,10 @@ async function logout(){await sb.auth.signOut();USER=null;ALL=[];loginView()}
 function shell(){var r=$("root");r.innerHTML="";var h=E("header"),w=E("div","w");var b=E("div","brand","RANZIX DIGITAL HUB");b.appendChild(E("small",null,"ADMIN DASHBOARD"));w.appendChild(b);w.appendChild(E("div","sp"));
 var vs=E("a","btn o s","View website");vs.href="../";w.appendChild(vs);w.appendChild(E("span","note","")).textContent=USER.email;w.lastChild.style.color="#fff";var lo=btn("Logout","o s",logout);w.appendChild(lo);h.appendChild(w);r.appendChild(h);
 var m=E("main"),mw=E("div","w");mw.id="main";m.appendChild(mw);r.appendChild(m)}
-async function refresh(){var r=await sb.from("posts").select("id,status,created_at,updated_at,data").order("created_at",{ascending:false}).limit(1000);if(r.error){toast("Could not load posts: "+r.error.message,true);return}ALL=r.data||[]}
+async function refresh(){var r=await sb.from("posts").select("id,status,author_id,created_at,updated_at,data").order("created_at",{ascending:false}).limit(1000);if(r.error){toast("Could not load posts: "+r.error.message,true);return}ALL=r.data||[]}
 function tabs(){var t=E("div","tabs"),pend=ALL.filter(function(p){return p.status=="pending_review"}).length;
-[["posts","Posts"],["approvals","Approvals"+(pend?" ("+pend+")":"")],["new","+ New post"]].forEach(function(x){var b=btn(x[1],"o"+(TAB==x[0]?" on":""),function(){show(x[0])});t.appendChild(b)});return t}
-function show(tab,row){TAB=tab;var m=$("main");m.innerHTML="";if(tab=="posts"||tab=="approvals"){m.appendChild(tabs());(tab=="posts"?listView:approvalView)(m)}else{m.appendChild(tabs());editorView(m,tab=="edit"?row:null)}window.scrollTo(0,0)}
+[["posts","Posts"],["approvals","Approvals"+(pend?" ("+pend+")":"")],["authors","Authors"],["new","+ New post"]].forEach(function(x){var b=btn(x[1],"o"+(TAB==x[0]?" on":""),function(){show(x[0])});t.appendChild(b)});return t}
+function show(tab,row){TAB=tab;var m=$("main");m.innerHTML="";if(tab=="posts"||tab=="approvals"||tab=="authors"){m.appendChild(tabs());(tab=="posts"?listView:(tab=="authors"?authorsView:approvalView))(m)}else{m.appendChild(tabs());editorView(m,tab=="edit"?row:null)}window.scrollTo(0,0)}
 function title(r){return r.data&&r.data.title||"(untitled)"}
 function listView(m){m.appendChild(E("h2",null,"All posts"));var f=E("div","tabs");[["all","All"],["published","Published"],["draft","Drafts"],["pending_review","Pending"],["rejected","Rejected"]].forEach(function(x){var n=x[0]=="all"?ALL.length:ALL.filter(function(p){return p.status==x[0]}).length;f.appendChild(btn(x[1]+" ("+n+")","s o"+(FILTER==x[0]?" on":""),function(){FILTER=x[0];show("posts")}))});m.appendChild(f);
 var q=inp(QS,60);q.type="search";q.placeholder="Search posts…";m.appendChild(q);var box=E("div");m.appendChild(box);
@@ -138,6 +138,30 @@ var fb=ta("",2);fb.placeholder="Feedback for the author (required to reject)";va
 var ap=btn("Approve & publish","",async function(){ap.disabled=true;var x=await sb.rpc("approve_post",{p_id:r.id});if(x.error){toast(x.error.message,true);ap.disabled=false;return}toast("Published ✓");await refresh();show("approvals")});
 var rj=btn("Reject","o",async function(){if(fb.value.trim().length<3){toast("Write feedback first.",true);return}var x=await sb.rpc("reject_post",{p_id:r.id,p_feedback:fb.value.trim()});if(x.error){toast(x.error.message,true);return}toast("Rejected");await refresh();show("approvals")});
 row.append(btn("Preview / Edit","o",function(){show("edit",r)}),ap,rj);c.append(fb,row);m.appendChild(c)})}
+// ---------- authors ----------
+async function fnErr(x){try{var j=await x.error.context.json();return j.error||x.error.message}catch(e){return x.error?x.error.message:((x.data&&x.data.error)||"Request failed")}}
+function passBox(out,who,pw){out.innerHTML="";var b=E("div","card");b.appendChild(E("b",null,"Temporary password for "+who));var c=E("div");c.style.cssText="font:700 20px monospace;margin:8px 0;overflow-wrap:anywhere";c.textContent=pw;b.appendChild(c);b.appendChild(E("p","note","Shown only once. Share it privately (for example on WhatsApp). Do not post it anywhere public."));out.appendChild(b)}
+async function authorsView(m){m.appendChild(E("h2",null,"Authors"));var box=E("div");m.appendChild(box);
+var af=E("form","card");af.appendChild(E("h3",null,"Add Author"));var n=field(af,"Full name",inp("",80)),em=field(af,"Email",inp("",120)),ds=field(af,"Designation",inp("",80)),bi=field(af,"Biography",ta("",3));em.type="email";
+var msg=E("div","err"),out=E("div"),b=E("button","btn","Create Author account");b.type="submit";af.append(msg,b,out);
+af.onsubmit=async function(e){e.preventDefault();b.disabled=true;msg.textContent="Creating…";var x=await sb.functions.invoke("manage-authors",{body:{action:"create",full_name:n.value.trim(),email:em.value.trim(),designation:ds.value.trim(),bio:bi.value.trim()}});b.disabled=false;
+if(x.error||!x.data||!x.data.ok){msg.textContent=await fnErr(x);return}msg.textContent="Author created ✓";passBox(out,em.value.trim(),x.data.temp_password);n.value=em.value=ds.value=bi.value="";load()};
+m.insertBefore(af,box);
+async function load(){box.innerHTML="";var r=await sb.from("profiles").select("*").eq("role","author").order("created_at",{ascending:false});if(r.error){box.appendChild(E("p","err",r.error.message));return}
+if(!r.data.length)box.appendChild(E("p","note","No authors yet."));
+r.data.forEach(function(a){var c=E("div","card"),h=E("div","row"),g=E("div","grow");g.appendChild(E("b",null,a.full_name));g.appendChild(E("div","note",a.email+(a.designation?" · "+a.designation:"")));var mine=ALL.filter(function(p){return p.author_id==a.user_id});
+g.appendChild(E("div","note",mine.length+" posts · "+mine.filter(function(p){return p.status=="published"}).length+" published · "+mine.filter(function(p){return p.status=="pending_review"}).length+" pending"));h.appendChild(g);h.appendChild(E("span","pill "+(a.is_active?"published":""),a.is_active?"Active":"Inactive"));c.appendChild(h);
+var row=E("div","row"),o=E("div"),ed=E("div");ed.hidden=true;
+var tg=btn(a.is_active?"Deactivate":"Activate","o s",null);two(tg,"Tap again to confirm",async function(){var x=await sb.functions.invoke("manage-authors",{body:{action:"set_active",user_id:a.user_id,active:!a.is_active}});if(x.error||!x.data||!x.data.ok){toast(await fnErr(x),true);return}toast("Updated ✓");load()});
+var rp=btn("Reset password","o s",null);two(rp,"Tap again to reset",async function(){var x=await sb.functions.invoke("manage-authors",{body:{action:"reset_password",user_id:a.user_id}});if(x.error||!x.data||!x.data.ok){toast(await fnErr(x),true);return}passBox(o,a.email,x.data.temp_password)});
+var eb=btn("Edit profile","o s",function(){ed.hidden=!ed.hidden}),vp=btn("View posts","o s",function(){o.innerHTML="";if(!mine.length){o.appendChild(E("p","note","No posts yet."));return}mine.forEach(function(p){var q=E("div","row");q.appendChild(E("span","grow",title(p)));q.appendChild(E("span","pill "+p.status,STLabel(p.status)));q.appendChild(btn("Open","o s",function(){show("edit",p)}));o.appendChild(q)})});
+row.append(eb,vp,tg,rp);c.append(row,ed,o);
+var nm=field(ed,"Full name",inp(a.full_name,80)),dg=field(ed,"Designation",inp(a.designation,80)),bo=field(ed,"Biography",ta(a.bio,3)),pb=E("label"),pc=E("input");pc.type="checkbox";pc.checked=!!a.is_public;pb.append(pc,document.createTextNode(" Show this Author's public profile"));ed.appendChild(pb);
+var av=E("input");av.type="file";av.accept="image/jpeg,image/png,image/webp";field(ed,"Profile photo (JPG, PNG or WEBP, max 5 MB)",av);var em2=E("div","err"),sv=btn("Save profile","",null);ed.append(em2,sv);
+sv.onclick=async function(){em2.textContent="Saving…";try{var url=a.avatar_url||null;var f=av.files[0];if(f){if(["image/jpeg","image/png","image/webp"].indexOf(f.type)<0||f.size>5242880)throw new Error("Photo must be JPG, PNG or WEBP up to 5 MB.");url=await uploadImage(f)}
+var u=await sb.from("profiles").update({full_name:nm.value.trim()||a.full_name,designation:dg.value.trim()||null,bio:bo.value.trim()||null,is_public:pc.checked,avatar_url:url,updated_at:new Date().toISOString()}).eq("user_id",a.user_id);if(u.error)throw new Error(u.error.message);toast("Profile saved ✓");load()}catch(x){em2.textContent=x.message}};
+box.appendChild(c)})}
+load()}
 // ---------- legacy fields -> sections ----------
 function pairsHTML(t){return"<table><tbody>"+lines(t).map(function(x){var k=x.indexOf(":");var a=k>0?[x.slice(0,k).trim(),x.slice(k+1).trim()]:[x,""];return"<tr><td>"+esc(a[0])+"</td><td>"+esc(a[1])+"</td></tr>"}).join("")+"</tbody></table>"}
 function listHTML(t,o){var g=o?"ol":"ul";return"<"+g+">"+lines(t).map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</"+g+">"}
