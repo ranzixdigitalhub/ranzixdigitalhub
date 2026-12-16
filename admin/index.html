@@ -52,7 +52,7 @@ img.pv{max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(-
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
 <script>
-var SBURL="https://gkimefbnyftbuvnkmuvc.supabase.co",KEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq",BUCKET="website-assets";
+var SBURL="https://gkimefbnyftbuvnkmuvc.supabase.co",KEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq",BUCKET="website-assets",FN="smooth-responder";
 var sb=supabase.createClient(SBURL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rdh-admin-auth"}});
 function $(i){return document.getElementById(i)}
 function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -144,7 +144,7 @@ function passBox(out,who,pw){out.innerHTML="";var b=E("div","card");b.appendChil
 async function authorsView(m){m.appendChild(E("h2",null,"Authors"));var box=E("div");m.appendChild(box);
 var af=E("form","card");af.appendChild(E("h3",null,"Add Author"));var n=field(af,"Full name",inp("",80)),em=field(af,"Email",inp("",120)),ds=field(af,"Designation",inp("",80)),bi=field(af,"Biography",ta("",3));em.type="email";
 var msg=E("div","err"),out=E("div"),b=E("button","btn","Create Author account");b.type="submit";af.append(msg,b,out);
-af.onsubmit=async function(e){e.preventDefault();b.disabled=true;msg.textContent="Creating…";var x=await sb.functions.invoke("manage-authors",{body:{action:"create",full_name:n.value.trim(),email:em.value.trim(),designation:ds.value.trim(),bio:bi.value.trim()}});b.disabled=false;
+af.onsubmit=async function(e){e.preventDefault();b.disabled=true;msg.textContent="Creating…";var x=await sb.functions.invoke(FN,{body:{action:"create",full_name:n.value.trim(),email:em.value.trim(),designation:ds.value.trim(),bio:bi.value.trim()}});b.disabled=false;
 if(x.error||!x.data||!x.data.ok){msg.textContent=await fnErr(x);return}msg.textContent="Author created ✓";passBox(out,em.value.trim(),x.data.temp_password);n.value=em.value=ds.value=bi.value="";load()};
 m.insertBefore(af,box);
 async function load(){box.innerHTML="";var r=await sb.from("profiles").select("*").eq("role","author").order("created_at",{ascending:false});if(r.error){box.appendChild(E("p","err",r.error.message));return}
@@ -152,8 +152,8 @@ if(!r.data.length)box.appendChild(E("p","note","No authors yet."));
 r.data.forEach(function(a){var c=E("div","card"),h=E("div","row"),g=E("div","grow");g.appendChild(E("b",null,a.full_name));g.appendChild(E("div","note",a.email+(a.designation?" · "+a.designation:"")));var mine=ALL.filter(function(p){return p.author_id==a.user_id});
 g.appendChild(E("div","note",mine.length+" posts · "+mine.filter(function(p){return p.status=="published"}).length+" published · "+mine.filter(function(p){return p.status=="pending_review"}).length+" pending"));h.appendChild(g);h.appendChild(E("span","pill "+(a.is_active?"published":""),a.is_active?"Active":"Inactive"));c.appendChild(h);
 var row=E("div","row"),o=E("div"),ed=E("div");ed.hidden=true;
-var tg=btn(a.is_active?"Deactivate":"Activate","o s",null);two(tg,"Tap again to confirm",async function(){var x=await sb.functions.invoke("manage-authors",{body:{action:"set_active",user_id:a.user_id,active:!a.is_active}});if(x.error||!x.data||!x.data.ok){toast(await fnErr(x),true);return}toast("Updated ✓");load()});
-var rp=btn("Reset password","o s",null);two(rp,"Tap again to reset",async function(){var x=await sb.functions.invoke("manage-authors",{body:{action:"reset_password",user_id:a.user_id}});if(x.error||!x.data||!x.data.ok){toast(await fnErr(x),true);return}passBox(o,a.email,x.data.temp_password)});
+var tg=btn(a.is_active?"Deactivate":"Activate","o s",null);two(tg,"Tap again to confirm",async function(){var x=await sb.functions.invoke(FN,{body:{action:"set_active",user_id:a.user_id,active:!a.is_active}});if(x.error||!x.data||!x.data.ok){toast(await fnErr(x),true);return}toast("Updated ✓");load()});
+var rp=btn("Reset password","o s",null);two(rp,"Tap again to reset",async function(){var x=await sb.functions.invoke(FN,{body:{action:"reset_password",user_id:a.user_id}});if(x.error||!x.data||!x.data.ok){toast(await fnErr(x),true);return}passBox(o,a.email,x.data.temp_password)});
 var eb=btn("Edit profile","o s",function(){ed.hidden=!ed.hidden}),vp=btn("View posts","o s",function(){o.innerHTML="";if(!mine.length){o.appendChild(E("p","note","No posts yet."));return}mine.forEach(function(p){var q=E("div","row");q.appendChild(E("span","grow",title(p)));q.appendChild(E("span","pill "+p.status,STLabel(p.status)));q.appendChild(btn("Open","o s",function(){show("edit",p)}));o.appendChild(q)})});
 row.append(eb,vp,tg,rp);c.append(row,ed,o);
 var nm=field(ed,"Full name",inp(a.full_name,80)),dg=field(ed,"Designation",inp(a.designation,80)),bo=field(ed,"Biography",ta(a.bio,3)),pb=E("label"),pc=E("input");pc.type="checkbox";pc.checked=!!a.is_public;pb.append(pc,document.createTextNode(" Show this Author's public profile"));ed.appendChild(pb);
