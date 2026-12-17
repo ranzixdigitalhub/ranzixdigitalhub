@@ -140,10 +140,11 @@ h2.sh{margin:26px 0 12px;font-size:22px}
 .notice{background:var(--silver);border-left:5px solid #42B9E8;padding:10px 14px;border-radius:8px;margin:12px 0;font-weight:600}
 .edtb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ed{min-height:240px;max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);line-height:1.6}.ed:focus{outline:3px solid #42B9E8}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#123B69;color:#fff;border:2px solid #42B9E8;padding:10px 18px;border-radius:30px;z-index:30;font-weight:700}
-.disc{margin-top:18px;padding-top:14px;border-top:1px solid #42B9E8;font-size:13.5px;line-height:1.6}.disc h4{margin:0 0 6px;font-size:15px;color:#42B9E8}.disc p{margin:.4em 0;opacity:.95}
+#loadingScreen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#fff;color:#123B69;font:700 18px Mukta,system-ui,sans-serif;transition:opacity .18s ease}.loadbox{text-align:center;padding:24px}.loadmark{width:54px;height:54px;border:5px solid #E5F3FA;border-top-color:#42B9E8;border-radius:50%;margin:0 auto 14px;animation:rdhspin .8s linear infinite}@keyframes rdhspin{to{transform:rotate(360deg)}}body:not(.ready)>header,body:not(.ready)>main,body:not(.ready)>footer,body:not(.ready)>.wa{visibility:hidden}body.ready #loadingScreen{display:none}.disc{margin-top:18px;padding-top:14px;border-top:1px solid #42B9E8;font-size:13.5px;line-height:1.6}.disc h4{margin:0 0 6px;font-size:15px;color:#42B9E8}.disc p{margin:.4em 0;opacity:.95}
 </style>
 <style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
 <body>
+<div id="loadingScreen" role="status" aria-live="polite"><div class="loadbox"><div class="loadmark"></div><div>RANZIX DIGITAL HUB</div><small>Loading website…</small></div></div>
 <header><div class="w bar">
 <a class="logo" href="#home" aria-label="RANZIX DIGITAL HUB"><b>RDH</b><span>RANZIX<small>DIGITAL HUB</small></span></a>
 <button class="lang" id="lang" aria-label="Change language">English</button>
@@ -271,6 +272,8 @@ $("bg").onclick=function(){var n=$("nv"),o=n.classList.toggle("open");this.setAt
 $("nv").onclick=function(e){if(e.target.tagName=="A"){this.classList.remove("open");$("bg").setAttribute("aria-expanded","false")}};
 $("lang").onclick=function(){setLang(cur=="hi"?"en":"hi")};
 window.addEventListener("hashchange",route);
+// Use normal document navigation for internal pages, so links load like a conventional website.
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href^=\"#\"]"):null;if(!a||a.target==="_blank"||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var key=a.getAttribute("href").slice(1);if(!key)return;e.preventDefault();var u=new URL(location.href);u.hash="";u.searchParams.set("page",key);location.assign(u.pathname+u.search)});
 function field(par,lab,el){var l=E("label");l.appendChild(E("span",null,lab));l.appendChild(el);par.appendChild(l);return el}
 function inp(v,ml){var i=E("input");i.value=v||"";i.maxLength=ml||200;return i}
 function ta(v,r){var t=E("textarea");t.rows=r||3;t.value=v||"";t.maxLength=4000;return t}
@@ -330,7 +333,7 @@ var fh=$("fh"),fl=sorted(function(p){return p.featured}).slice(0,4);fh.innerHTML
 var pg=$("pg");pg.innerHTML="";PB.forEach(function(c,i){var bx=E("div","pb"),h=E("h3",null,c[1]);h.appendChild(E("small",null,c[2]));bx.appendChild(h);
 var l=sorted(function(p){return c[3][0]=="*"||c[3].indexOf(p.cat)>-1}).slice(0,10),u=E("ul");if(!l.length)u.appendChild(E("li",null,X("No updates yet.","अभी कोई अपडेट नहीं।")));l.forEach(function(p){var li=E("li"),a=E("a",null,p.title);a.href="#post-"+p.id;if(safe(p.img)){var t=E("img","th");t.src=p.img;t.alt="";li.appendChild(t)}if(p.uni){li.appendChild(E("span","bdg",p.uni));li.appendChild(document.createTextNode(" "))}li.appendChild(a);badges(li,p);u.appendChild(li)});bx.appendChild(u);
 var m=E("div","more");var a=E("a","btn o s",X("View More","और देखें"));a.href="#"+c[4];m.appendChild(a);bx.appendChild(m);pg.appendChild(bx)})}
-function route(){var h=(location.hash||"#home").slice(1)||"home",st=["home","about","contact"],A=$("app");$("sr").hidden=true;$("disc").hidden=(h=="admin");$("nv").classList.remove("open");setMeta(DEFD);var ldo=$("ldp");if(ldo)ldo.remove();
+function route(){var qp=new URLSearchParams(location.search),h=qp.get("page")||(location.hash||"#home").slice(1)||"home",st=["home","about","contact"],A=$("app");if(h==="admin"){location.replace("/admin/");return}$("sr").hidden=true;$("disc").hidden=(h=="admin");$("nv").classList.remove("open");setMeta(DEFD);var ldo=$("ldp");if(ldo)ldo.remove();
 document.querySelectorAll("[data-v]").forEach(function(e){e.hidden=e.dataset.v!=h});var stat=st.indexOf(h)>-1;A.hidden=stat;A.innerHTML="";window.scrollTo(0,0);
 if(h=="home")renderHome();else if(stat)document.title=TT;
 else if(h=="updates"||h=="others"||CATS.some(function(c){return c[0]==h})){var t=h=="updates"?X("Latest Updates","ताज़ा अपडेट"):(h=="others"?X("Other Updates","अन्य अपडेट"):cname(h));A.appendChild(E("h2","pg",t));var box=E("div"),emp=X("No updates in this category yet.","इस श्रेणी में अभी कोई अपडेट नहीं।"),pred=function(p){return h=="updates"||(h=="others"?OTH.indexOf(p.cat)>-1:p.cat==h)};
@@ -501,6 +504,6 @@ function setAdmin(B){B.appendChild(E("h3",null,"Social & Channel links"));var f=
 f.onsubmit=function(e){e.preventDefault();for(var u of[w,t,ig])if(u.value.trim()&&!safe(u.value.trim())){m.textContent="Links must start with https://";return}D.set={wac:w.value.trim(),tg:t.value.trim(),ig:ig.value.trim()};save(m)}}
 restoreSess();
 var sv="hi";try{sv=localStorage.getItem("rdh_lang")||"hi"}catch(e){}
-Promise.race([loadRemote(),new Promise(function(r){setTimeout(r,5500)})]).then(function(){setLang(sv)});
+Promise.race([loadRemote(),new Promise(function(r){setTimeout(r,5500)})]).then(function(){setLang(sv);document.body.classList.add("ready")}).catch(function(){setLang(sv);document.body.classList.add("ready")});
 </script>
 </body></html>
