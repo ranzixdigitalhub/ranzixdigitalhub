@@ -1,1 +1,63 @@
-hu.huh.uhy
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123B69">
+<title>Staff Login | RANZIX DIGITAL HUB</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{font-family:Mukta,system-ui,sans-serif;color:#17283b;background:#f2f7fc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#e6f5fc,#f7faff)}
+.panel{width:min(100%,440px);background:white;border:1px solid #dce7f1;border-top:6px solid #42B9E8;border-radius:20px;padding:28px;box-shadow:0 18px 55px #123b6918}
+.brand{color:#123B69;font-size:23px;font-weight:800;line-height:1.1}
+.brand small{display:block;color:#42B9E8;font-size:12px;letter-spacing:.2em}
+.eyebrow{color:#60758a;font-size:14px;margin:12px 0 24px}
+h1{font-size:25px;color:#123B69;margin:0 0 6px}
+p{color:#61758a;margin:0 0 20px}
+label{display:block;font-weight:700;margin:14px 0 5px}
+input{width:100%;padding:13px;border:1px solid #cbd9e7;border-radius:10px;font:inherit}
+button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:10px;background:#123B69;color:#fff;font:700 16px Mukta;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{min-height:24px;margin-top:12px;color:#a33;font-size:14px}
+.foot{margin-top:18px;text-align:center;font-size:13px;color:#708399}
+.foot a{color:#123B69}
+</style></head>
+<body><main class="panel">
+<div class="brand">RDH · RANZIX DIGITAL HUB<small>STAFF ACCESS PORTAL</small></div>
+<div class="eyebrow">ONE HUB, ENDLESS SOLUTIONS.</div>
+<h1>Welcome back</h1>
+<p>Sign in with your staff account. Your role will be detected automatically.</p>
+<form id="loginForm">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="submit" type="submit">Secure Login</button><div class="msg" id="msg" role="status" aria-live="polite"></div>
+</form>
+<div class="foot"><a href="../">← Back to website</a><br>Admin and Author access · RANZIX DIGITAL HUB</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
+<script>
+const SB_URL="https://gkimefbnyftbuvnkmuvc.supabase.co";
+const SB_KEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq";
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rdh-shared-auth"}});
+const form=document.getElementById("loginForm"),msg=document.getElementById("msg"),submit=document.getElementById("submit");
+function say(t){msg.textContent=t}
+async function routeUser(){
+ say("Checking staff permissions…");
+ const {data:{session},error:se}=await sb.auth.getSession();
+ if(se||!session){say("");return}
+ const admin=await sb.rpc("is_super_admin");
+ if(!admin.error&&admin.data===true){location.replace("../admin/");return}
+ const profile=await sb.from("profiles").select("role,is_active").eq("user_id",session.user.id).maybeSingle();
+ if(profile.error){say("Could not verify your role. Please try again or contact the administrator.");return}
+ if(profile.data&&profile.data.role==="author"&&profile.data.is_active===true){location.replace("../author/");return}
+ await sb.auth.signOut();
+ say("This account does not have active Admin or Author access. Contact the administrator.");
+}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();submit.disabled=true;say("Signing in…");
+ const {error}=await sb.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});
+ if(error)say(error.message);else await routeUser();
+ submit.disabled=false;
+});
+routeUser();
+</script></body></html>
