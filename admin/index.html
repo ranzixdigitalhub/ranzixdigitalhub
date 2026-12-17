@@ -223,7 +223,7 @@ var o=Object.assign({},d);delete o.sample;
 Object.assign(o,{id:id,cat:cat.value,uni:uni,utype:isU?ut.value:"",title:ti.value.trim(),summary:su.value.trim(),img:st.img,pdf:st.pdf,pdfName:st.pname,
 sections:S.map(function(s){return{t:s.ti.value.trim(),h:s.ed.get()}}),links:links,author:au.value.trim()||"RANZIX DIGITAL HUB",date:dt.value||today,upd:ud.value||today,seoT:se.value.trim(),seoD:sd.value.trim(),featured:fc.checked,isNew:nc.checked});return o}
 async function save(publish){var b=[].slice.call(f.querySelectorAll("button"));b.forEach(function(x){x.disabled=true});
-try{var o=await collect();msg.textContent="Saving…";var r;if(isNew&&!row)r=await sb.from("posts").insert({id:id,data:o,status:"draft"});else r=await sb.from("posts").update({data:o,updated_at:new Date().toISOString()}).eq("id",id);if(r.error)throw new Error(r.error.message);
+try{var o=await collect();msg.textContent="Saving…";var r;if(isNew&&!row)r=await sb.from("posts").insert({id:id,data:o,status:"draft"}).select("id").single();else r=await sb.from("posts").update({data:o,updated_at:new Date().toISOString()}).eq("id",id).select("id").maybeSingle();if(r.error)throw new Error(r.error.message);if(!r.data||!r.data.id)throw new Error("Post was not saved. Check your access or refresh the post list.");
 if(publish){var x=await sb.rpc("approve_post",{p_id:id});if(x.error)throw new Error(x.error.message)}
 toast(publish?"Published ✓":"Saved ✓");await refresh();show("posts")}catch(e){msg.textContent="";toast(e.message||String(e),true)}finally{b.forEach(function(x){x.disabled=false})}}
 var bar=E("div","row");
