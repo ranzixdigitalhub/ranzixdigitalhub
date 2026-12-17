@@ -173,16 +173,9 @@ p1.value=p2.value="";pm.className="ok";pm.textContent="Password updated ✓";toa
 pc.append(pm,pb);m.appendChild(pc);
 
 var fc=E("div","card");fc.appendChild(E("h3",null,"Author Profile"));
-var nm=field(fc,"Full name",inp(PROF.full_name,80)),dg=field(fc,"Designation",inp(PROF.designation,80)),bo=field(fc,"Biography",ta(PROF.bio,3));
-var av=E("input");av.type="file";av.accept="image/jpeg,image/png,image/webp";field(fc,"Profile photo (JPG, PNG or WEBP, max 5 MB)",av);
-if(PROF.avatar_url){var img=E("img","pv");img.src=PROF.avatar_url;fc.appendChild(img)}
-var fm=E("div","err"),fb=btn("Save profile","",async function(){fm.textContent="Saving…";fb.disabled=true;
-try{var url=PROF.avatar_url||null,fl=av.files[0];if(fl){if(["image/jpeg","image/png","image/webp"].indexOf(fl.type)<0||fl.size>5242880)throw new Error("Photo must be JPG, PNG or WEBP up to 5 MB.");url=await uploadImage(fl)}
-var full=nm.value.trim()||PROF.full_name,des=dg.value.trim()||null,bio=bo.value.trim()||null;
-var u=await sb.from("profiles").update({full_name:full,designation:des,bio:bio,avatar_url:url,updated_at:new Date().toISOString()}).eq("user_id",USER.id);
-if(u.error)throw new Error(u.error.message);
-PROF.full_name=full;PROF.designation=des;PROF.bio=bio;PROF.avatar_url=url;toast("Profile saved ✓");shell();show("profile")}catch(e){fm.textContent=e.message}finally{fb.disabled=false}});
-fc.append(fm,fb);m.appendChild(fc)}
+fc.appendChild(E("p","note","Your profile details are managed by the Admin. Profile editing will be enabled after a secure profile-update permission is configured. You can still change your password above."));
+[["Full name",PROF.full_name],["Designation",PROF.designation],["Biography",PROF.bio]].forEach(function(x){var l=E("label");l.appendChild(E("span",null,x[0]));var v=E("div","note",x[1]||"—");v.style.cssText="padding:10px;border:1px solid var(--line);border-radius:10px;background:#f8fafc";l.appendChild(v);fc.appendChild(l)});
+if(PROF.avatar_url){var img=E("img","pv");img.src=PROF.avatar_url;img.alt="Author profile photo";fc.appendChild(img)}m.appendChild(fc)}
 
 // ---------- post editor ----------
 function editorView(m,row){var isNew=!row,d=row?JSON.parse(JSON.stringify(row.data)):{},status=row?row.status:"draft",id=row?row.id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -246,10 +239,11 @@ Object.assign(o,{id:id,cat:cat.value,uni:uni,utype:isU?ut.value:"",title:ti.valu
 sections:S.map(function(s){return{t:s.ti.value.trim(),h:s.ed.get()}}),links:links,author:PROF.full_name||"RANZIX DIGITAL HUB",author_slug:PROF.slug||"",date:dt.value||today,upd:today,seoT:se.value.trim(),seoD:sd.value.trim()});return o}
 
 async function save(submitForReview){var b=[].slice.call(f.querySelectorAll("button"));b.forEach(function(x){x.disabled=true});
-try{var o=await collect();msg.textContent="Saving…";var nextStatus=submitForReview?"pending_review":"draft";var r;
-if(isNew&&!row)r=await sb.from("posts").insert({id:id,author_id:USER.id,data:o,status:nextStatus});
-else r=await sb.from("posts").update({data:o,status:nextStatus,updated_at:new Date().toISOString()}).eq("id",id).eq("author_id",USER.id);
-if(r.error)throw new Error(r.error.message);
+try{var o=await collect();msg.textContent="Saving draft…";var r;
+if(isNew&&!row)r=await sb.from("posts").insert({id:id,author_id:USER.id,data:o,status:"draft"}).select("id").single();
+else r=await sb.from("posts").update({data:o,status:"draft",updated_at:new Date().toISOString()}).eq("id",id).eq("author_id",USER.id).select("id").maybeSingle();
+if(r.error)throw new Error(r.error.message);if(!r.data||!r.data.id)throw new Error("Draft was not saved. Please refresh and try again.");
+if(submitForReview){msg.textContent="Submitting for Admin review…";var x=await sb.rpc("submit_post",{p_id:id});if(x.error)throw new Error("Draft saved, but submission failed: "+x.error.message);}
 toast(submitForReview?"Submitted for Admin review ✓":"Draft saved ✓");await refresh();show("posts")}catch(e){msg.textContent="";toast(e.message||String(e),true)}finally{b.forEach(function(x){x.disabled=false})}}
 
 var bar=E("div","row");
