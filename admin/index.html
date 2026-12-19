@@ -7,233 +7,289 @@
 <title>Admin – RANZIX DIGITAL HUB</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
 <style>
-:root{--blue:#123B69;--sky:#42B9E8;--bg:#fff;--silver:#EEF1F5;--ink:#14202e;--mute:#566274;--line:#D9DFE7}
-*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}
-body{background:#f5f8fb;color:var(--ink);font-family:"Mukta",system-ui,sans-serif;font-size:16px;line-height:1.55}
+:root{--blue:#123B69;--sky:#42B9E8;--bg:#f5f7fa;--card:#fff;--ink:#14202e;--mute:#566274;--line:#d9dfe7;--ok:#147a4b;--warn:#9a5b00;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1320;--card:#122036;--ink:#e8eef6;--mute:#9db0c6;--line:#243553;--blue:#7fb4ec}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Mukta",system-ui,sans-serif;font-size:16px;line-height:1.5}
+a{color:var(--blue)}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:0 auto;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--blue);font-size:19px;text-decoration:none;margin-right:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font:600 14.5px/1.2 Mukta,sans-serif;cursor:pointer;text-decoration:none}
+.btn.o{background:transparent;color:var(--blue)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.s{padding:5px 10px;font-size:13.5px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px;resize:vertical}
+label{display:grid;gap:4px;font-weight:600;font-size:14.5px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Mukta,sans-serif;cursor:pointer}
+.tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--blue);font-weight:700}
+.tw{overflow-x:auto}
+.bdg{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.bdg.published{color:var(--ok);border-color:var(--ok)}
+.bdg.pending{color:var(--warn);border-color:var(--warn)}
+.bdg.draft,.bdg.rejected{color:var(--mute)}
+.err{color:var(--bad);font-weight:600;min-height:1.2em}
+.mute{color:var(--mute);font-size:14px}
+.box{max-width:440px;margin:48px auto}
+.edtb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.ed{min-height:220px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);overflow:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--blue);color:#fff;padding:9px 18px;border-radius:999px;font-weight:700;z-index:40}
 [hidden]{display:none!important}
-.w{max-width:960px;margin:0 auto;padding:0 16px}
-header{background:var(--blue);color:#fff;border-bottom:4px solid var(--sky)}
-header .w{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
-.brand{font-weight:800;letter-spacing:.03em}.brand small{display:block;font-weight:400;font-size:11px;letter-spacing:.18em;opacity:.85}
-header .sp{flex:1}header a{color:#fff}
-.btn{display:inline-block;padding:9px 16px;border-radius:10px;font:600 15px Mukta;text-decoration:none;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
-.btn.o{background:#fff;color:var(--blue)}.btn.s{padding:4px 12px;font-size:14px}.btn.sky{background:var(--sky);border-color:var(--sky);color:#06304a}
-header .btn.o{background:none;color:#fff;border-color:#fff}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-main{padding:16px 0 60px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.tabs .btn.on{background:var(--blue);color:#fff}
-.card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--sky);border-radius:12px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
-.row .grow{flex:1 1 220px;min-width:0}
-.pill{display:inline-block;border-radius:20px;padding:1px 12px;font-size:13px;font-weight:700;border:1px solid var(--sky);background:#eaf7fd;color:var(--blue)}
-.pill.published{background:var(--blue);color:#fff}.pill.pending_review{background:var(--sky);color:#06304a}
-h2{color:var(--blue);margin:8px 0 12px}h3{color:var(--blue);margin:18px 0 6px}
-label{display:grid;gap:4px;font-weight:600;font-size:15px;margin:10px 0}
-input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
-input[type=checkbox]{width:auto}
-.err{color:var(--blue);font-weight:700;font-size:14px;min-height:1.2em}
-.note{color:var(--mute);font-size:14px}
-.login{max-width:420px;margin:40px auto}
-.edtb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.ed{min-height:160px;max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;line-height:1.6}
-.ed:focus{outline:3px solid var(--sky)}
-.ed table,.rt table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}.ed td,.ed th{border:1px solid var(--line);padding:6px 8px}.ed th{background:var(--blue);color:#fff}
-.ed img{max-width:100%;height:auto}.ed a{color:var(--blue);font-weight:600}
-.notice{background:#eaf7fd;border-left:5px solid var(--sky);padding:8px 12px;border-radius:8px;margin:10px 0;font-weight:600}
-.sec{border-left-color:var(--blue)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--blue);color:#fff;border:2px solid var(--sky);padding:10px 18px;border-radius:30px;z-index:30;font-weight:700;max-width:92vw}
-img.pv{max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(--line);display:block;margin:8px 0}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<div id="toast" class="toast" role="status" hidden></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
+<header><div class="bar">
+<a class="brand" href="../">RDH Admin</a>
+<span class="mute" id="who"></span>
+<a class="btn o s" href="../">View Site</a>
+<a class="btn o s" href="../login/">Login Page</a>
+<button class="btn o s" id="outBtn" type="button" hidden>Sign Out</button>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast" hidden></div>
 <script>
-var SBURL="https://gkimefbnyftbuvnkmuvc.supabase.co",KEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq",BUCKET="website-assets",FN="smooth-responder";
-var sb=supabase.createClient(SBURL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rdh-shared-auth"}});
-function $(i){return document.getElementById(i)}
-function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function lines(t){return(t||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)}
-function safe(u){return/^https:\/\//.test(u||"")||/^\.\/[\w-]+\.(jpg|jpeg|png|webp|pdf)$/i.test(u||"")}
-function toast(t,bad){var e=$("toast");e.textContent=(bad?"⚠ ":"")+t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true},bad?6000:3000)}
-function two(btn,label,fn){var t0=btn.textContent;btn.onclick=function(){if(btn.dataset.c){fn();return}btn.dataset.c=1;btn.textContent=label;setTimeout(function(){delete btn.dataset.c;btn.textContent=t0},4000)}}
-function field(par,lab,el){var l=E("label");l.appendChild(E("span",null,lab));l.appendChild(el);par.appendChild(l);return el}
-function inp(v,ml){var i=E("input");i.value=v||"";i.maxLength=ml||300;return i}
-function ta(v,r){var t=E("textarea");t.rows=r||3;t.value=v||"";t.maxLength=8000;return t}
-function btn(l,c,fn){var b=E("button","btn "+(c||""),l);b.type="button";if(fn)b.onclick=fn;return b}
-var CATS=[["jobs","Latest Government Jobs"],["pjobs","Private Jobs"],["admit","Admit Cards"],["results","Exam Results"],["answerkeys","Answer Keys"],["admissions","Admissions"],["university","University Update"],["scholarships","Scholarships"],["schemes","Government Schemes (Sarkari Yojana)"],["syllabus","Exam Syllabus"],["forms","Important Forms"],["news","Education News / Other"]];
-var UNI=["BRABU","LNMU","Patliputra University","Magadh University","Patna University","Veer Kunwar Singh University","Jai Prakash University","TM Bhagalpur University","Purnea University","Munger University","Nalanda Open University","Kameshwar Singh Darbhanga Sanskrit University"];
-var UTY=["UG / PG Admission","Semester Examination Form","Examination Routine","University Result","Registration Update","Admit Card","Merit List","Practical Examination Notice","College / University Notice"];
-function cname(k){for(var i=0;i<CATS.length;i++)if(CATS[i][0]==k)return CATS[i][1];return k}
-var STL={published:"Published",draft:"Draft",pending_review:"Pending review",rejected:"Rejected"};
-// ---------- safe rich text ----------
-var OKT={p:1,br:1,h2:1,h3:1,h4:1,b:1,strong:1,i:1,em:1,u:1,ul:1,ol:1,li:1,a:1,img:1,table:1,thead:1,tbody:1,tr:1,th:1,td:1,div:1,span:1,blockquote:1,hr:1};
-function cleanNode(n,out){n.childNodes.forEach(function(c){if(c.nodeType==3){out.appendChild(document.createTextNode(c.nodeValue));return}if(c.nodeType!=1)return;var t=c.tagName.toLowerCase();
-if(!OKT[t]){if(["script","style","iframe","object","embed","svg","form","input","button","textarea","select"].indexOf(t)>-1)return;cleanNode(c,out);return}
-var e=document.createElement(t);
-if(t=="a"){var h=c.getAttribute("href")||"";if(safe(h)){e.href=h;e.target="_blank";e.rel="noopener noreferrer"}}
-else if(t=="img"){var s=c.getAttribute("src")||"";if(safe(s)||/^data:image\/(png|jpeg|webp);base64,/.test(s)){e.src=s;e.alt=c.getAttribute("alt")||""}else return}
-else if(t=="div"&&c.className=="notice")e.className="notice";
-else if(t=="td"||t=="th"){var cs=+c.getAttribute("colspan");if(cs>1&&cs<10)e.colSpan=cs}
-cleanNode(c,e);out.appendChild(e)})}
-function cleanFrag(h){var d=new DOMParser().parseFromString("<body>"+h+"</body>","text/html"),f=document.createDocumentFragment();cleanNode(d.body,f);return f}
-function fragHTML(f){var d=document.createElement("div");d.appendChild(f);return d.innerHTML}
-// ---------- images and uploads ----------
-function loadImg(f){return new Promise(function(r,j){var rd=new FileReader();rd.onload=function(){var i=new Image();i.onload=function(){r(i)};i.onerror=j;i.src=rd.result};rd.onerror=j;rd.readAsDataURL(f)})}
-function cv(im,W,H){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);return c}
-function tb(c,q){return new Promise(function(r){c.toBlob(r,"image/jpeg",q)})}
-async function optimize(f){var im=await loadImg(f),sc=Math.min(1,1280/Math.max(im.width,im.height)),c=cv(im,Math.round(im.width*sc),Math.round(im.height*sc)),b=await new Promise(function(r){c.toBlob(r,"image/webp",.85)});if(!b||b.type!="image/webp")b=await tb(c,.85);return(b.size<f.size||sc<1)?b:f}
-async function uploadFile(f,ext){ext=(ext||(f.name||"").split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"bin";var name="posts/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+"."+ext,r=await sb.storage.from(BUCKET).upload(name,f,{contentType:f.type||"application/octet-stream",upsert:false});if(r.error)throw new Error("Upload failed: "+r.error.message);return sb.storage.from(BUCKET).getPublicUrl(name).data.publicUrl}
-async function uploadImage(f){var b=await optimize(f);return uploadFile(b,b.type=="image/webp"?"webp":(b.type=="image/png"?"png":"jpg"))}
-// ---------- rich editor ----------
-function editor(par,init){var wrap=E("div"),tb2=E("div","edtb"),ed=E("div","ed"),sub=E("div","row"),rg=null;sub.hidden=true;ed.contentEditable="true";ed.setAttribute("role","textbox");ed.setAttribute("aria-multiline","true");ed.appendChild(cleanFrag(init||""));
-function sv(){var s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))rg=s.getRangeAt(0).cloneRange()}ed.onkeyup=ed.onmouseup=ed.onblur=ed.ontouchend=sv;
-function rs(){ed.focus();if(rg){var s=getSelection();s.removeAllRanges();s.addRange(rg)}}
-function ins(h){rs();if(!document.execCommand("insertHTML",false,h))ed.appendChild(cleanFrag(h));sv()}
-function ex(c,v){rs();document.execCommand(c,false,v||null);sv()}
-function bt(l,fn,t){var b=btn(l,"o s",null);b.title=t||l;b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){sub.hidden=true;fn()};tb2.appendChild(b)}
-function fileDlg(acc,cb){var i=E("input");i.type="file";i.accept=acc;i.onchange=function(){if(i.files[0])cb(i.files[0])};i.click()}
-function note(m){sub.hidden=false;sub.innerHTML="";sub.appendChild(E("span","err",m))}
-bt("H2",function(){ex("formatBlock","<h2>")},"Heading");bt("H3",function(){ex("formatBlock","<h3>")},"Sub-heading");bt("¶",function(){ex("formatBlock","<p>")},"Paragraph");bt("B",function(){ex("bold")},"Bold");bt("I",function(){ex("italic")},"Italic");bt("• List",function(){ex("insertUnorderedList")});bt("1. List",function(){ex("insertOrderedList")});
-bt("Link",function(){sv();sub.hidden=false;sub.innerHTML="";var u=inp("",300);u.placeholder="https://…";u.style.flex="1";var o=btn("Add link","s",null);o.onclick=function(){var v=u.value.trim();if(!safe(v)){u.value="";u.placeholder="Link must start with https://";return}rs();var s=getSelection();if(s.isCollapsed||!s.toString())ins('<a href="'+v.replace(/"/g,"")+'">'+v.replace(/[<>&"]/g,"")+"</a>");else ex("createLink",v);sub.hidden=true};sub.append(u,o)});
-bt("Table",function(){sv();sub.hidden=false;sub.innerHTML="";var r=inp("3",2),c=inp("2",1);r.type=c.type="number";r.style.width=c.style.width="80px";var o=btn("Insert table","s",null);o.onclick=function(){var R=Math.min(20,Math.max(1,+r.value||3)),C=Math.min(6,Math.max(1,+c.value||2)),h="<table><tbody>";for(var i=0;i<R;i++){h+="<tr>";for(var j=0;j<C;j++)h+=(i?"<td>":"<th>")+(i?"Text":"Heading")+(i?"</td>":"</th>");h+="</tr>"}ins(h+"</tbody></table><p><br></p>");sub.hidden=true};sub.append(E("span",null,"Rows"),r,E("span",null,"Columns"),c,o)});
-bt("Notice",function(){sv();var t=(getSelection().toString()||"Important notice").replace(/[<>&]/g,"");ins('<div class="notice">'+t+"</div><p><br></p>")},"Highlight important notice");
-bt("Image",function(){sv();fileDlg("image/jpeg,image/png,image/webp",async function(f){if(["image/jpeg","image/png","image/webp"].indexOf(f.type)<0||f.size>5242880){note("Use a JPG, PNG or WEBP image up to 5 MB.");return}try{note("Uploading image…");var u=await uploadImage(f);sub.hidden=true;ins('<img src="'+u+'" alt="">')}catch(x){note(x.message||"Upload failed.")}})});
-bt("PDF",function(){sv();fileDlg("application/pdf",async function(f){if(f.type!="application/pdf"||f.size>10485760){note("Use a PDF up to 10 MB.");return}try{note("Uploading PDF…");var u=await uploadFile(f,"pdf");sub.hidden=true;ins('<a href="'+u+'">PDF: '+f.name.replace(/[<>&"]/g,"")+"</a>")}catch(x){note(x.message||"Upload failed.")}})},"Add PDF link");
-bt("Clear",function(){ex("removeFormat")},"Remove formatting");
-wrap.append(tb2,sub,ed);par.appendChild(wrap);return{get:function(){return fragHTML(cleanFrag(ed.innerHTML))}}}
-// ---------- login and access check ----------
-var USER=null,ALL=[],TAB="posts",FILTER="all",QS="";
-function loginView(msg){$("root").innerHTML="";var w=E("div","w login"),c=E("form","card");c.appendChild(E("div","brand","RANZIX DIGITAL HUB"));c.appendChild(E("p","note","ONE HUB, ENDLESS SOLUTIONS."));c.appendChild(E("h2",null,"Admin Login"));
-var em=field(c,"Email",inp("",120)),pw=field(c,"Password",inp("",120));em.type="email";pw.type="password";em.autocomplete="username";pw.autocomplete="current-password";
-var m=E("div","err");m.textContent=msg||"";var b=E("button","btn","Login");b.type="submit";c.append(m,b);
-c.onsubmit=async function(e){e.preventDefault();m.textContent="Signing in…";var r=await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});if(r.error){m.textContent="Login failed: "+r.error.message;return}await gate()};
-w.appendChild(c);$("root").appendChild(w)}
-async function gate(){var s=await sb.auth.getSession();if(!s.data.session){loginView();return}USER=s.data.session.user;
-var r=await sb.rpc("is_super_admin");if(r.error||r.data!==true){await sb.auth.signOut();USER=null;loginView("Access denied. This account is not an administrator.");return}
-shell();await refresh();show("posts")}
-async function logout(){await sb.auth.signOut();USER=null;ALL=[];loginView()}
-// ---------- layout ----------
-function shell(){var r=$("root");r.innerHTML="";var h=E("header"),w=E("div","w");var b=E("div","brand","RANZIX DIGITAL HUB");b.appendChild(E("small",null,"ADMIN DASHBOARD"));w.appendChild(b);w.appendChild(E("div","sp"));
-var vs=E("a","btn o s","View website");vs.href="../";w.appendChild(vs);var sl=E("a","btn o s","Staff Login");sl.href="../login/";w.appendChild(sl);w.appendChild(E("span","note","")).textContent=USER.email;w.lastChild.style.color="#fff";var lo=btn("Logout","o s",logout);w.appendChild(lo);h.appendChild(w);r.appendChild(h);
-var m=E("main"),mw=E("div","w");mw.id="main";m.appendChild(mw);r.appendChild(m)}
-async function refresh(){var r=await sb.from("posts").select("id,status,author_id,admin_feedback,created_at,updated_at,data").order("created_at",{ascending:false}).limit(1000);if(r.error){toast("Could not load posts: "+r.error.message,true);return}ALL=r.data||[]}
-function tabs(){var t=E("div","tabs"),pend=ALL.filter(function(p){return p.status=="pending_review"}).length;
-[["posts","Posts"],["approvals","Approvals"+(pend?" ("+pend+")":"")],["authors","Authors"],["new","+ New post"]].forEach(function(x){var b=btn(x[1],"o"+(TAB==x[0]?" on":""),function(){show(x[0])});t.appendChild(b)});return t}
-function show(tab,row){TAB=tab;var m=$("main");m.innerHTML="";if(tab=="posts"||tab=="approvals"||tab=="authors"){m.appendChild(tabs());(tab=="posts"?listView:(tab=="authors"?authorsView:approvalView))(m)}else{m.appendChild(tabs());editorView(m,tab=="edit"?row:null)}window.scrollTo(0,0)}
-function title(r){return r.data&&r.data.title||"(untitled)"}
-function listView(m){m.appendChild(E("h2",null,"All posts"));var f=E("div","tabs");[["all","All"],["published","Published"],["draft","Drafts"],["pending_review","Pending"],["rejected","Rejected"]].forEach(function(x){var n=x[0]=="all"?ALL.length:ALL.filter(function(p){return p.status==x[0]}).length;f.appendChild(btn(x[1]+" ("+n+")","s o"+(FILTER==x[0]?" on":""),function(){FILTER=x[0];show("posts")}))});m.appendChild(f);
-var q=inp(QS,60);q.type="search";q.placeholder="Search posts…";m.appendChild(q);var box=E("div");m.appendChild(box);
-function draw(){box.innerHTML="";var n=0;ALL.forEach(function(r){if(FILTER!="all"&&r.status!=FILTER)return;if(QS&&(title(r)+" "+cname(r.data.cat)).toLowerCase().indexOf(QS.toLowerCase())<0)return;n++;var c=E("div","card row"),g=E("div","grow");g.appendChild(E("b",null,title(r)));var s=E("div","note");s.appendChild(document.createTextNode(cname(r.data.cat)+" · "));s.appendChild(E("span","pill "+r.status,STLabel(r.status)));g.appendChild(s);
-c.appendChild(g);c.appendChild(btn("Edit","s",function(){show("edit",r)}));box.appendChild(c)});if(!n)box.appendChild(E("p","note","No posts found."))}
-q.oninput=function(){QS=q.value.trim();draw()};draw()}
-function STLabel(s){return STL[s]||s}
-function approvalView(m){m.appendChild(E("h2",null,"Pending approval"));var l=ALL.filter(function(p){return p.status=="pending_review"});if(!l.length)m.appendChild(E("p","note","Nothing is waiting for review."));
-l.forEach(function(r){var c=E("div","card"),g=E("div");g.appendChild(E("b",null,title(r)));g.appendChild(E("div","note",cname(r.data.cat)+(r.data.author?" · "+r.data.author:"")));c.appendChild(g);
-var fb=ta("",2);fb.placeholder="Feedback for the author (required to reject)";var row=E("div","row");
-var ap=btn("Approve & publish","",async function(){ap.disabled=true;var x=await sb.rpc("approve_post",{p_id:r.id});if(x.error){toast(x.error.message,true);ap.disabled=false;return}toast("Published ✓");await refresh();show("approvals")});
-var rj=btn("Reject","o",async function(){if(fb.value.trim().length<3){toast("Write feedback first.",true);return}var x=await sb.rpc("reject_post",{p_id:r.id,p_feedback:fb.value.trim()});if(x.error){toast(x.error.message,true);return}toast("Rejected");await refresh();show("approvals")});
-row.append(btn("Preview / Edit","o",function(){show("edit",r)}),ap,rj);c.append(fb,row);m.appendChild(c)})}
-// ---------- authors ----------
-async function fnErr(x){try{var j=await x.error.context.json();return j.error||x.error.message}catch(e){return x.error?x.error.message:((x.data&&x.data.error)||"Request failed")}}
-function passBox(out,who,pw){out.innerHTML="";var b=E("div","card");b.appendChild(E("b",null,"Temporary password for "+who));var c=E("div");c.style.cssText="font:700 20px monospace;margin:8px 0;overflow-wrap:anywhere";c.textContent=pw;b.appendChild(c);b.appendChild(E("p","note","Shown only once. Share it privately (for example on WhatsApp). Do not post it anywhere public."));out.appendChild(b)}
-async function authorsView(m){m.appendChild(E("h2",null,"Authors"));var box=E("div");m.appendChild(box);
-var af=E("form","card");af.appendChild(E("h3",null,"Add Author"));var n=field(af,"Full name",inp("",80)),em=field(af,"Email",inp("",120)),ds=field(af,"Designation",inp("",80)),bi=field(af,"Biography",ta("",3));em.type="email";
-var msg=E("div","err"),out=E("div"),b=E("button","btn","Create Author account");b.type="submit";af.append(msg,b,out);
-af.onsubmit=async function(e){e.preventDefault();b.disabled=true;msg.textContent="Creating…";var x=await sb.functions.invoke(FN,{body:{action:"create",full_name:n.value.trim(),email:em.value.trim(),designation:ds.value.trim(),bio:bi.value.trim()}});b.disabled=false;
-if(x.error||!x.data||!x.data.ok){msg.textContent=await fnErr(x);return}msg.textContent="Author created ✓";passBox(out,em.value.trim(),x.data.temp_password);n.value=em.value=ds.value=bi.value="";load()};
-m.insertBefore(af,box);
-async function load(){box.innerHTML="";var r=await sb.from("profiles").select("*").eq("role","author").order("created_at",{ascending:false});if(r.error){box.appendChild(E("p","err",r.error.message));return}
-if(!r.data.length)box.appendChild(E("p","note","No authors yet."));
-r.data.forEach(function(a){var c=E("div","card"),h=E("div","row"),g=E("div","grow");g.appendChild(E("b",null,a.full_name));g.appendChild(E("div","note",a.email+(a.designation?" · "+a.designation:"")));var mine=ALL.filter(function(p){return p.author_id==a.user_id});
-g.appendChild(E("div","note",mine.length+" posts · "+mine.filter(function(p){return p.status=="published"}).length+" published · "+mine.filter(function(p){return p.status=="pending_review"}).length+" pending"));h.appendChild(g);h.appendChild(E("span","pill "+(a.is_active?"published":""),a.is_active?"Active":"Inactive"));c.appendChild(h);
-var row=E("div","row"),o=E("div"),ed=E("div");ed.hidden=true;
-var tg=btn(a.is_active?"Deactivate":"Activate","o s",null);two(tg,"Tap again to confirm",async function(){var x=await sb.functions.invoke(FN,{body:{action:"set_active",user_id:a.user_id,active:!a.is_active}});if(x.error||!x.data||!x.data.ok){toast(await fnErr(x),true);return}toast("Updated ✓");load()});
-var rp=btn("Reset password","o s",null);two(rp,"Tap again to reset",async function(){var x=await sb.functions.invoke(FN,{body:{action:"reset_password",user_id:a.user_id}});if(x.error||!x.data||!x.data.ok){toast(await fnErr(x),true);return}passBox(o,a.email,x.data.temp_password)});
-var eb=btn("Edit profile","o s",function(){ed.hidden=!ed.hidden}),vp=btn("View posts","o s",function(){o.innerHTML="";if(!mine.length){o.appendChild(E("p","note","No posts yet."));return}mine.forEach(function(p){var q=E("div","row");q.appendChild(E("span","grow",title(p)));q.appendChild(E("span","pill "+p.status,STLabel(p.status)));q.appendChild(btn("Open","o s",function(){show("edit",p)}));o.appendChild(q)})});
-row.append(eb,vp,tg,rp);c.append(row,ed,o);
-var nm=field(ed,"Full name",inp(a.full_name,80)),dg=field(ed,"Designation",inp(a.designation,80)),bo=field(ed,"Biography",ta(a.bio,3)),pb=E("label"),pc=E("input");pc.type="checkbox";pc.checked=!!a.is_public;pb.append(pc,document.createTextNode(" Show this Author's public profile"));ed.appendChild(pb);
-var av=E("input");av.type="file";av.accept="image/jpeg,image/png,image/webp";field(ed,"Profile photo (JPG, PNG or WEBP, max 5 MB)",av);var em2=E("div","err"),sv=btn("Save profile","",null);ed.append(em2,sv);
-sv.onclick=async function(){em2.textContent="Saving…";try{var url=a.avatar_url||null;var f=av.files[0];if(f){if(["image/jpeg","image/png","image/webp"].indexOf(f.type)<0||f.size>5242880)throw new Error("Photo must be JPG, PNG or WEBP up to 5 MB.");url=await uploadImage(f)}
-var u=await sb.from("profiles").update({full_name:nm.value.trim()||a.full_name,designation:dg.value.trim()||null,bio:bo.value.trim()||null,is_public:pc.checked,avatar_url:url,updated_at:new Date().toISOString()}).eq("user_id",a.user_id);if(u.error)throw new Error(u.error.message);toast("Profile saved ✓");load()}catch(x){em2.textContent=x.message}};
-box.appendChild(c)})}
-load()}
-// ---------- legacy fields -> sections ----------
-function pairsHTML(t){return"<table><tbody>"+lines(t).map(function(x){var k=x.indexOf(":");var a=k>0?[x.slice(0,k).trim(),x.slice(k+1).trim()]:[x,""];return"<tr><td>"+esc(a[0])+"</td><td>"+esc(a[1])+"</td></tr>"}).join("")+"</tbody></table>"}
-function listHTML(t,o){var g=o?"ol":"ul";return"<"+g+">"+lines(t).map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</"+g+">"}
-function legacySections(d){var s=[];function add(t,h){if(h)s.push({t:t,h:h})}
-if(d.info)add("Short Information",pairsHTML(d.info));
-if(d.body)add("Complete Information",d.body);else if(d.details)add("Complete Information","<p>"+esc(d.details)+"</p>");
-if(d.vac)add("Vacancy / Course Details",pairsHTML(d.vac));if(d.elig)add("Eligibility / Qualification","<p>"+esc(d.elig)+"</p>");if(d.age)add("Age Limit","<p>"+esc(d.age)+"</p>");
-if(d.fee)add("Application Fee",pairsHTML(d.fee));if(d.dates)add("Important Dates",pairsHTML(d.dates));if(d.docs)add("Required Documents",listHTML(d.docs));if(d.proc)add("How to Apply",listHTML(d.proc,1));return s}
-function legacyLinks(d){var l=[],map=[["ap","Apply Online"],["nt","Official Notification"],["admit","Download Admit Card"],["res","Check Result"],["key","Answer Key"],["off","Official Website"]];map.forEach(function(m){var u=d[m[0]]||(m[0]=="off"?d.link:"");if(u)l.push({l:m[1],u:u})});
-lines(d.more).forEach(function(x){var k=x.lastIndexOf("|");if(k>0)l.push({l:x.slice(0,k).trim(),u:x.slice(k+1).trim()})});return l}
-// ---------- post editor ----------
-function editorView(m,row){var isNew=!row,d=row?JSON.parse(JSON.stringify(row.data)):{},status=row?row.status:"draft",id=row?row.id:"p"+Date.now().toString(36);
-m.appendChild(E("h2",null,isNew?"New post":"Edit post"));
-if(row){var sp=E("p","note");sp.appendChild(document.createTextNode("Status: "));sp.appendChild(E("span","pill "+status,STLabel(status)));m.appendChild(sp);if(status=="rejected"&&row.admin_feedback)m.appendChild(E("div","card","Feedback: "+row.admin_feedback))}
-var f=E("form");f.noValidate=true;m.appendChild(f);
-var ti=field(f,"Post title",inp(d.title,200)),cat=field(f,"Category",E("select"));CATS.forEach(function(c){var o=E("option",null,c[1]);o.value=c[0];cat.appendChild(o)});cat.value=d.cat||"jobs";
-var ug=E("div"),us=field(ug,"University",E("select")),uo=field(ug,"University name (if Other)",inp("",80)),ut=field(ug,"University post type",E("select"));
-[["","— Select university —"]].concat(UNI.map(function(x){return[x,x]})).concat([["__other","Other university"]]).forEach(function(x){var o=E("option",null,x[1]);o.value=x[0];us.appendChild(o)});
-[["","— Select type —"]].concat(UTY.map(function(x){return[x,x]})).forEach(function(x){var o=E("option",null,x[1]);o.value=x[0];ut.appendChild(o)});
-us.value=UNI.indexOf(d.uni)>-1?d.uni:(d.uni?"__other":"");uo.value=(d.uni&&UNI.indexOf(d.uni)<0)?d.uni:"";ut.value=d.utype||"";f.appendChild(ug);cat.onchange=function(){ug.hidden=cat.value!="university"};ug.hidden=cat.value!="university";
-var su=field(f,"Short description / introduction",ta(d.summary,3));
-// image
-var g1=E("div","card");g1.appendChild(E("h3",null,"Featured image (JPG, PNG or WEBP, max 5 MB)"));var st={img:d.img||"",file:null,pdf:d.pdf||"",pname:d.pdfName||"",pfile:null},prev=st.img;
-var pv=E("img","pv");pv.alt="";var i1=E("input");i1.type="file";i1.accept="image/jpeg,image/png,image/webp";var m1=E("div","err"),rb=btn("Remove image","o s",null);
-function sp1(){pv.hidden=!prev;if(prev)pv.src=prev;rb.hidden=!prev}sp1();
-i1.onchange=function(){m1.textContent="";var fl=i1.files[0];if(!fl)return;if(["image/jpeg","image/png","image/webp"].indexOf(fl.type)<0){m1.textContent="Only JPG, PNG or WEBP images.";i1.value="";return}if(fl.size>5242880){m1.textContent="Image is larger than 5 MB.";i1.value="";return}st.file=fl;var rd=new FileReader();rd.onload=function(){prev=rd.result;sp1()};rd.readAsDataURL(fl)};
-rb.onclick=function(){st.img="";st.file=null;prev="";i1.value="";sp1()};g1.append(pv,i1,rb,m1);f.appendChild(g1);
-// pdf
-var g2=E("div","card");g2.appendChild(E("h3",null,"Notification PDF (max 10 MB)"));var nm=E("div"),i2=E("input");i2.type="file";i2.accept="application/pdf";var m2=E("div","err"),rp=btn("Remove PDF","o s",null);
-function sp2(){nm.textContent="";var n=st.pfile?st.pfile.name:(st.pdf?(st.pname||"Notification PDF"):"");if(n){if(!st.pfile&&safe(st.pdf)){var a=E("a",null,n);a.href=st.pdf;a.target="_blank";a.rel="noopener";nm.appendChild(a)}else nm.textContent=n}else nm.textContent="No PDF attached";rp.hidden=!(st.pfile||st.pdf)}sp2();
-i2.onchange=function(){m2.textContent="";var fl=i2.files[0];if(!fl)return;if(fl.type!="application/pdf"){m2.textContent="Only PDF files are allowed here.";i2.value="";return}if(fl.size>10485760){m2.textContent="PDF is larger than 10 MB.";i2.value="";return}st.pfile=fl;sp2()};
-rp.onclick=function(){st.pdf="";st.pname="";st.pfile=null;i2.value="";sp2()};g2.append(nm,i2,rp,m2);f.appendChild(g2);
-// sections
-f.appendChild(E("h3",null,"Article sections"));f.appendChild(E("p","note","Rename any heading, add your own sections, reorder or delete them. Empty sections are not shown on the website."));
-var dl=E("datalist");dl.id="hlist";["Short Information","Important Dates","Application Fee","Age Limit","Educational Qualification","Required Documents","How to Apply","Full Details","Selection Process","Vacancy Details","Salary Details","Exam Pattern","Counselling Process","Helpline Details"].forEach(function(x){var o=E("option");o.value=x;dl.appendChild(o)});f.appendChild(dl);
-var S=[],secBox=E("div");f.appendChild(secBox);
-function paint(){secBox.innerHTML="";S.forEach(function(s,i){s.up.disabled=i==0;s.dn.disabled=i==S.length-1;secBox.appendChild(s.el)})}
-function addSec(t,h){var s={},el=E("div","card sec"),hd=E("div","row");s.ti=inp(t||"",150);s.ti.placeholder="Section heading (e.g. Important Dates)";s.ti.setAttribute("list","hlist");s.ti.className="grow";
-s.up=btn("↑","o s",function(){var i=S.indexOf(s);if(i>0){S.splice(i,1);S.splice(i-1,0,s);paint()}});s.dn=btn("↓","o s",function(){var i=S.indexOf(s);if(i<S.length-1){S.splice(i,1);S.splice(i+1,0,s);paint()}});
-var dx=btn("Delete","o s",null);two(dx,"Tap again to delete",function(){S.splice(S.indexOf(s),1);paint()});hd.append(s.ti,s.up,s.dn,dx);var ew=E("div");s.ed=editor(ew,h||"");s.el=el;el.append(hd,ew);S.push(s);paint()}
-var ex0=Array.isArray(d.sections)?d.sections:legacySections(d);ex0.forEach(function(x){addSec(x.t,x.h)});
-f.appendChild(btn("+ Add New Section","sky",function(){addSec("","");S[S.length-1].ti.focus()}));
-// links
-f.appendChild(E("h3",null,"Important links"));f.appendChild(E("p","note","Only links you add are shown. Links must start with https://"));
-var L=[],lb=E("div");f.appendChild(lb);
-function addLink(l,u){var r=E("div","row"),a=inp(l||"",80),b=inp(u||"",300);a.placeholder="Label (e.g. Apply Online)";b.placeholder="https://…";a.className="grow";b.className="grow";var x=btn("✕","o s",function(){L.splice(L.indexOf(o),1);r.remove()});var o={a:a,b:b};L.push(o);r.append(a,b,x);lb.appendChild(r)}
-(Array.isArray(d.links)?d.links:legacyLinks(d)).forEach(function(x){addLink(x.l,x.u)});f.appendChild(btn("+ Add link","o s",function(){addLink("","")}));
-// meta
-f.appendChild(E("h3",null,"Details"));var today=new Date().toISOString().slice(0,10);
-var au=field(f,"Author",inp(d.author||"RANZIX DIGITAL HUB",80)),dt=field(f,"Publish date",inp(d.date||today,10)),ud=field(f,"Last updated date (blank = today)",inp(d.upd||"",10));dt.type=ud.type="date";
-var se=field(f,"SEO title (optional)",inp(d.seoT,120)),sd=field(f,"SEO description (optional)",ta(d.seoD,2));
-var l1=E("label"),fc=E("input");fc.type="checkbox";fc.checked=!!d.featured;l1.append(fc,document.createTextNode(" Featured"));var l2=E("label"),nc=E("input");nc.type="checkbox";nc.checked=!!d.isNew;l2.append(nc,document.createTextNode(" Show “New” badge"));f.append(l1,l2);
-var msg=E("div","err");f.appendChild(msg);
-async function collect(){if(ti.value.trim().length<5)throw new Error("Enter a title (at least 5 characters).");
-var isU=cat.value=="university",uni=isU?(us.value=="__other"?uo.value.trim():us.value):"";if(isU&&!uni)throw new Error("Select the university.");
-var links=[];for(var i=0;i<L.length;i++){var l=L[i].a.value.trim(),u=L[i].b.value.trim();if(!l&&!u)continue;if(!l||!safe(u))throw new Error("Each link needs a label and an https:// address.");links.push({l:l,u:u})}
-msg.textContent="Uploading…";if(st.file){st.img=await uploadImage(st.file);st.file=null}if(st.pfile){st.pdf=await uploadFile(st.pfile,"pdf");st.pname=st.pfile.name;st.pfile=null}
-var o=Object.assign({},d);delete o.sample;
-Object.assign(o,{id:id,cat:cat.value,uni:uni,utype:isU?ut.value:"",title:ti.value.trim(),summary:su.value.trim(),img:st.img,pdf:st.pdf,pdfName:st.pname,
-sections:S.map(function(s){return{t:s.ti.value.trim(),h:s.ed.get()}}),links:links,author:au.value.trim()||"RANZIX DIGITAL HUB",date:dt.value||today,upd:ud.value||today,seoT:se.value.trim(),seoD:sd.value.trim(),featured:fc.checked,isNew:nc.checked});return o}
-async function save(publish){var b=[].slice.call(f.querySelectorAll("button"));b.forEach(function(x){x.disabled=true});
-try{var o=await collect();msg.textContent="Saving…";var r;if(isNew&&!row)r=await sb.from("posts").insert({id:id,author_id:USER.id,data:o,status:"draft"}).select("id").single();else r=await sb.from("posts").update({data:o,updated_at:new Date().toISOString()}).eq("id",id).select("id").maybeSingle();if(r.error)throw new Error(r.error.message);if(!r.data||!r.data.id)throw new Error("Post was not saved. Check your access or refresh the post list.");
-if(publish){var x=await sb.rpc("approve_post",{p_id:id});if(x.error)throw new Error(x.error.message)}
-toast(publish?"Published ✓":"Saved ✓");await refresh();show("posts")}catch(e){msg.textContent="";toast(e.message||String(e),true)}finally{b.forEach(function(x){x.disabled=false})}}
-var bar=E("div","row");
-bar.appendChild(btn(status=="published"?"Save changes":"Save draft","",function(){save(false)}));
-if(status!="published")bar.appendChild(btn("Publish","sky",function(){save(true)}));
-if(row&&status=="published")bar.appendChild(btn("Unpublish","o",async function(){var x=await sb.rpc("unpublish_post",{p_id:id});if(x.error){toast(x.error.message,true);return}toast("Moved to drafts");await refresh();show("posts")}));
-if(row){var dd=btn("Delete post","o",null);two(dd,"Tap again to delete",async function(){var x=await sb.from("posts").delete().eq("id",id);if(x.error){toast(x.error.message,true);return}toast("Deleted");await refresh();show("posts")});bar.appendChild(dd)}
-bar.appendChild(btn("Cancel","o",function(){show("posts")}));f.appendChild(bar);f.onsubmit=function(e){e.preventDefault()}}
-boot();
-async function boot(){try{await gate()}catch(e){loginView("Could not connect. Check your internet and try again.")}}
+const SB_URL="https://gkimefbnyftbuvnkmuvc.supabase.co";
+const SB_KEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq";
+const STORAGE_KEY="rdh_staff_session_v1";
+const CATS=[["jobs","Jobs"],["pjobs","Private Jobs"],["admit","Admit Cards"],["results","Results"],["answerkeys","Answer Keys"],["admissions","Admissions"],["university","University"],["scholarships","Scholarships"],["schemes","Schemes"],["syllabus","Syllabus"],["forms","Forms"],["news","News"]];
+const app=document.getElementById("app");
+let SESSION=null,POSTS=[],USERS=[],CONFIG={svc:{},extra:[],trend:[],set:{}},TAB="posts",SEARCH="",CAT_F="",STATUS_F="";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3000)}
+function readSession(){try{const raw=localStorage.getItem(STORAGE_KEY)||sessionStorage.getItem(STORAGE_KEY);return raw?JSON.parse(raw):null}catch{return null}}
+function writeSession(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}try{sessionStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}}
+function clearSession(){try{localStorage.removeItem(STORAGE_KEY)}catch{}try{sessionStorage.removeItem(STORAGE_KEY)}catch{}}
+function authHeaders(extra){return Object.assign({apikey:SB_KEY,Authorization:"Bearer "+SESSION.access_token,"Content-Type":"application/json"},extra||{})}
+async function sb(path,opts={}){
+  const res=await fetch(SB_URL+path,Object.assign({},opts,{headers:authHeaders(opts.headers)}));
+  const txt=await res.text();
+  let data=null;try{data=txt?JSON.parse(txt):null}catch{data=txt}
+  if(!res.ok)throw new Error((data&&(data.msg||data.message||data.error_description))||("HTTP "+res.status));
+  return data;
+}
+async function refreshSession(){
+  if(!SESSION||!SESSION.refresh_token)return false;
+  const res=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:SESSION.refresh_token})});
+  if(!res.ok)return false;
+  const d=await res.json();
+  if(!d.access_token)return false;
+  SESSION=Object.assign({},SESSION,{access_token:d.access_token,refresh_token:d.refresh_token||SESSION.refresh_token,expires_at:d.expires_at||0});
+  writeSession(SESSION);return true;
+}
+async function loadProfile(){
+  const rows=await sb("/rest/v1/profiles?id=eq."+encodeURIComponent(SESSION.user.id)+"&select=id,email,full_name,role,active");
+  return rows[0]||null;
+}
+function loginView(msg){
+  document.getElementById("who").textContent="";
+  document.getElementById("outBtn").hidden=true;
+  app.innerHTML='<div class="card box"><h2 style="margin:0 0 6px;color:var(--blue)">Admin Sign In</h2><p class="mute">Sign in with your Supabase Admin account.</p><form id="lf" style="display:grid;gap:10px"><label>Email<input id="em" type="email" required autocomplete="username"></label><label>Password<input id="pw" type="password" required autocomplete="current-password"></label><div class="err" id="le">'+esc(msg||"")+'</div><button class="btn" type="submit">Sign In</button></form></div>';
+  document.getElementById("lf").onsubmit=async e=>{
+    e.preventDefault();const le=document.getElementById("le");le.textContent="Signing in…";
+    try{
+      const res=await fetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("em").value.trim(),password:document.getElementById("pw").value})});
+      const d=await res.json();if(!res.ok)throw new Error(d.error_description||d.msg||"Sign in failed");
+      SESSION={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at||0,user:d.user};
+      writeSession(SESSION);await gate();
+    }catch(err){le.textContent=err.message||String(err)}
+  };
+}
+document.getElementById("outBtn").onclick=()=>{clearSession();SESSION=null;loginView("Signed out.")};
+async function gate(){
+  SESSION=readSession();
+  if(!SESSION||!SESSION.access_token){loginView("");return}
+  if(SESSION.expires_at&&SESSION.expires_at*1000<Date.now()+60000){if(!await refreshSession()){clearSession();loginView("Session expired.");return}}
+  let prof;
+  try{prof=await loadProfile()}catch{if(await refreshSession())prof=await loadProfile();else{clearSession();loginView("Session expired.");return}}
+  if(!prof||prof.active===false){clearSession();loginView("Account inactive or missing profile.");return}
+  if(prof.role!=="admin"){
+    app.innerHTML='<div class="card box"><h3>Access Denied</h3><p class="mute">This area is for Admins only. Your role is <b>'+esc(prof.role)+'</b>.</p><div class="row"><a class="btn" href="../author/">Go to Author Dashboard</a><button class="btn o" id="swOut" type="button">Sign Out</button></div></div>';
+    document.getElementById("swOut").onclick=()=>{clearSession();loginView("")};return;
+  }
+  SESSION.profile=prof;
+  document.getElementById("who").textContent=(prof.full_name||prof.email)+" · admin";
+  document.getElementById("outBtn").hidden=false;
+  await loadAll();renderShell();
+}
+async function loadAll(){
+  const [posts,cfg,users]=await Promise.all([
+    sb("/rest/v1/posts?select=id,slug,title,cat,status,featured,is_new,author_id,author_name,published_at,updated_at,data&order=updated_at.desc&limit=1000"),
+    sb("/rest/v1/site_config?select=key,value"),
+    sb("/rest/v1/profiles?select=id,email,full_name,role,active,created_at&order=created_at.desc").catch(()=>[])
+  ]);
+  POSTS=posts||[];USERS=users||[];
+  CONFIG={svc:{},extra:[],trend:[],set:{}};
+  (cfg||[]).forEach(r=>{CONFIG[r.key]=r.value});
+}
+function renderShell(){
+  const pending=POSTS.filter(p=>p.status==="pending").length;
+  const pub=POSTS.filter(p=>p.status==="published").length;
+  app.innerHTML=`
+    <div class="grid" style="margin-bottom:14px">
+      <div class="card"><b>Total Posts</b><div style="font-size:26px;font-weight:800;color:var(--blue)">${POSTS.length}</div></div>
+      <div class="card"><b>Published</b><div style="font-size:26px;font-weight:800;color:var(--ok)">${pub}</div></div>
+      <div class="card"><b>Pending Review</b><div style="font-size:26px;font-weight:800;color:var(--warn)">${pending}</div></div>
+      <div class="card"><b>Staff Accounts</b><div style="font-size:26px;font-weight:800;color:var(--blue)">${USERS.length}</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab ${TAB==="posts"?"on":""}" data-t="posts">Posts</button>
+      <button class="tab ${TAB==="new"?"on":""}" data-t="new">+ New Post</button>
+      <button class="tab ${TAB==="users"?"on":""}" data-t="users">Authors & Roles</button>
+      <button class="tab ${TAB==="settings"?"on":""}" data-t="settings">Site Settings</button>
+    </div>
+    <div id="view"></div>`;
+  app.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;renderShell()});
+  const v=document.getElementById("view");
+  if(TAB==="posts")renderPosts(v);
+  else if(TAB==="new")renderEditor(v,null);
+  else if(TAB==="users")renderUsers(v);
+  else renderSettings(v);
+}
+function renderPosts(v){
+  v.innerHTML=`<div class="card"><div class="row" style="margin-bottom:12px">
+    <input id="q" placeholder="Search title or author…" value="${esc(SEARCH)}" style="max-width:280px">
+    <select id="sf" style="max-width:170px"><option value="">All Status</option><option value="pending">Pending</option><option value="published">Published</option><option value="draft">Draft</option><option value="rejected">Rejected</option></select>
+    <select id="cf" style="max-width:180px"><option value="">All Categories</option>${CATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select>
+  </div><div class="tw"><table><thead><tr><th>Title</th><th>Category</th><th>Author</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
+  const q=document.getElementById("q"),sf=document.getElementById("sf"),cf=document.getElementById("cf");
+  sf.value=STATUS_F;cf.value=CAT_F;
+  const draw=()=>{
+    SEARCH=q.value.trim().toLowerCase();STATUS_F=sf.value;CAT_F=cf.value;
+    const rows=POSTS.filter(p=>{
+      if(STATUS_F&&p.status!==STATUS_F)return false;
+      if(CAT_F&&p.cat!==CAT_F)return false;
+      if(SEARCH&&!((p.title||"").toLowerCase().includes(SEARCH)||(p.author_name||"").toLowerCase().includes(SEARCH)))return false;
+      return true;
+    });
+    document.getElementById("tb").innerHTML=rows.map(p=>`<tr>
+      <td><b>${esc(p.title)}</b>${p.featured?' <span class="bdg">Featured</span>':""}</td>
+      <td>${esc(p.cat)}</td>
+      <td>${esc(p.author_name||"")}</td>
+      <td><span class="bdg ${esc(p.status)}">${esc(p.status)}</span></td>
+      <td class="mute">${esc((p.updated_at||"").slice(0,10))}</td>
+      <td><div class="row">
+        ${p.status!=="published"?`<button class="btn ok s" data-act="pub" data-id="${esc(p.id)}">Approve</button>`:""}
+        ${p.status==="published"?`<button class="btn o s" data-act="draft" data-id="${esc(p.id)}">Unpublish</button>`:""}
+        ${p.status==="pending"?`<button class="btn o s" data-act="rej" data-id="${esc(p.id)}">Reject</button>`:""}
+        <button class="btn o s" data-act="edit" data-id="${esc(p.id)}">Edit</button>
+        <button class="btn bad s" data-act="del" data-id="${esc(p.id)}">Delete</button>
+      </div></td>
+    </tr>`).join("")||`<tr><td colspan="6" class="mute">No posts match.</td></tr>`;
+    document.getElementById("tb").querySelectorAll("button").forEach(btn=>btn.onclick=()=>postAction(btn.dataset.act,btn.dataset.id));
+  };
+  q.oninput=sf.onchange=cf.onchange=draw;draw();
+}
+async function postAction(act,id){
+  const p=POSTS.find(x=>x.id===id);if(!p)return;
+  try{
+    if(act==="edit"){TAB="new";renderShell();renderEditor(document.getElementById("view"),p);return}
+    if(act==="del"){if(!confirm("Delete this post permanently?"))return;await sb("/rest/v1/posts?id=eq."+encodeURIComponent(id),{method:"DELETE"});toast("Deleted")}
+    else{
+      const status=act==="pub"?"published":act==="rej"?"rejected":"draft";
+      const data=Object.assign({},p.data||{},{id:p.id,title:p.title,cat:p.cat,status});
+      const patch={status,data,updated_at:new Date().toISOString()};
+      if(status==="published"&&!p.published_at)patch.published_at=new Date().toISOString();
+      await sb("/rest/v1/posts?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(patch)});
+      toast("Status: "+status);
+    }
+    await loadAll();renderShell();
+  }catch(err){toast("Error: "+err.message)}
+}
+function renderEditor(v,existing){
+  const d=existing&&existing.data||{};
+  const id=existing?existing.id:("p_"+Date.now().toString(36));
+  v.innerHTML=`<div class="card"><h3 style="margin-top:0">${existing?"Edit Post":"Create Post"}</h3><form id="ef" style="display:grid;gap:12px">
+    <div class="grid">
+      <label>Title<input id="f_title" required value="${esc(existing?existing.title:"")}"></label>
+      <label>Category<select id="f_cat">${CATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select></label>
+      <label>Status<select id="f_status"><option value="published">published</option><option value="pending">pending</option><option value="draft">draft</option><option value="rejected">rejected</option></select></label>
+      <label>Date<input id="f_date" type="date" value="${esc(d.date||new Date().toISOString().slice(0,10))}"></label>
+    </div>
+    <label>Summary<textarea id="f_sum">${esc(d.summary||"")}</textarea></label>
+    <div class="grid">
+      <label>Important Dates<textarea id="f_dates">${esc(d.dates||"")}</textarea></label>
+      <label>Application Fee<textarea id="f_fee">${esc(d.fee||"")}</textarea></label>
+      <label>Eligibility / Vacancy<textarea id="f_elig">${esc(d.elig||"")}</textarea></label>
+      <label>Important Links (Apply|URL, Notif|URL, Official|URL)<textarea id="f_links">${esc([d.ap,d.nt,d.off].map(x=>x||"").join("\n"))}</textarea></label>
+    </div>
+    <div><label>Body</label>
+      <div class="edtb"><button type="button" class="btn o s" data-cmd="bold">B</button><button type="button" class="btn o s" data-cmd="italic">I</button><button type="button" class="btn o s" data-cmd="insertUnorderedList">• List</button></div>
+      <div class="ed" id="f_body" contenteditable="true">${d.body||""}</div>
+    </div>
+    <div class="row">
+      <label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="f_feat" style="width:auto" ${existing&&existing.featured?"checked":""}>Featured</label>
+      <label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="f_new" style="width:auto" ${existing&&existing.is_new?"checked":""}>NEW Badge</label>
+    </div>
+    <div class="err" id="ee"></div>
+    <div class="row"><button class="btn" type="submit">Save Post</button><button class="btn o" type="button" id="cancelBtn">Cancel</button></div>
+  </form></div>`;
+  document.getElementById("f_cat").value=existing?existing.cat:"jobs";
+  document.getElementById("f_status").value=existing?existing.status:"published";
+  v.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>document.execCommand(b.dataset.cmd,false,null));
+  document.getElementById("cancelBtn").onclick=()=>{TAB="posts";renderShell()};
+  document.getElementById("ef").onsubmit=async e=>{
+    e.preventDefault();const ee=document.getElementById("ee");ee.textContent="Saving…";
+    try{
+      const links=document.getElementById("f_links").value.split(/\r?\n/).map(s=>s.trim());
+      const title=document.getElementById("f_title").value.trim();
+      const cat=document.getElementById("f_cat").value;
+      const status=document.getElementById("f_status").value;
+      const date=document.getElementById("f_date").value||new Date().toISOString().slice(0,10);
+      const featured=document.getElementById("f_feat").checked;
+      const is_new=document.getElementById("f_new").checked;
+      const payloadData=Object.assign({},d,{id,cat,title,date,upd:new Date().toISOString().slice(0,10),summary:document.getElementById("f_sum").value.trim(),dates:document.getElementById("f_dates").value.trim(),fee:document.getElementById("f_fee").value.trim(),elig:document.getElementById("f_elig").value.trim(),ap:links[0]||"",nt:links[1]||"",off:links[2]||"",body:document.getElementById("f_body").innerHTML,featured,isNew:is_new,author:existing?existing.author_name:(SESSION.profile.full_name||SESSION.profile.email)});
+      const row={id,slug:id,title,cat,status,featured,is_new,author_id:existing?existing.author_id:SESSION.user.id,author_name:payloadData.author,published_at:status==="published"?(existing&&existing.published_at||new Date().toISOString()):null,updated_at:new Date().toISOString(),data:payloadData};
+      await sb("/rest/v1/posts?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([row])});
+      toast("Saved");TAB="posts";await loadAll();renderShell();
+    }catch(err){ee.textContent=err.message}
+  };
+}
+function renderUsers(v){
+  v.innerHTML=`<div class="card"><h3 style="margin-top:0">Staff Accounts</h3><p class="mute">Create auth users in Supabase Dashboard → Authentication → Users, then manage their role and active state here.</p><div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Save</th></tr></thead><tbody>${USERS.map(u=>`<tr data-id="${esc(u.id)}">
+    <td>${esc(u.full_name||"")}</td><td>${esc(u.email||"")}</td>
+    <td><select class="r"><option value="author" ${u.role==="author"?"selected":""}>author</option><option value="admin" ${u.role==="admin"?"selected":""}>admin</option><option value="viewer" ${u.role==="viewer"?"selected":""}>viewer</option></select></td>
+    <td><input type="checkbox" class="a" ${u.active!==false?"checked":""} style="width:auto"></td>
+    <td><button class="btn s saveU">Save</button></td>
+  </tr>`).join("")}</tbody></table></div></div>`;
+  v.querySelectorAll(".saveU").forEach(b=>b.onclick=async()=>{
+    const tr=b.closest("tr");const id=tr.dataset.id;
+    try{
+      await sb("/rest/v1/profiles?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({role:tr.querySelector(".r").value,active:tr.querySelector(".a").checked})});
+      toast("Updated user");await loadAll();
+    }catch(err){toast("Error: "+err.message)}
+  });
+}
+function renderSettings(v){
+  const set=CONFIG.set||{};
+  v.innerHTML=`<div class="card"><h3 style="margin-top:0">Site Settings</h3><form id="sf" style="display:grid;gap:12px;max-width:640px">
+    <label>WhatsApp Channel URL<input id="wac" value="${esc(set.wac||"")}"></label>
+    <label>Telegram URL<input id="tg" value="${esc(set.tg||"")}"></label>
+    <label>Instagram URL<input id="ig" value="${esc(set.ig||"")}"></label>
+    <label>Trending / Ticker Items (one per line)<textarea id="tr">${esc((CONFIG.trend||[]).join("\n"))}</textarea></label>
+    <button class="btn" type="submit">Save Settings</button>
+  </form></div>`;
+  document.getElementById("sf").onsubmit=async e=>{
+    e.preventDefault();
+    try{
+      const nextSet=Object.assign({},set,{wac:document.getElementById("wac").value.trim(),tg:document.getElementById("tg").value.trim(),ig:document.getElementById("ig").value.trim()});
+      const trend=document.getElementById("tr").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+      await sb("/rest/v1/site_config?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{key:"set",value:nextSet},{key:"trend",value:trend},{key:"migrated",value:true}])});
+      toast("Settings saved");await loadAll();
+    }catch(err){toast("Error: "+err.message)}
+  };
+}
+gate().catch(err=>loginView("Could not connect: "+err.message));
 </script>
 </body>
 </html>
