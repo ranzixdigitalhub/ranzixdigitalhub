@@ -1,9 +1,119 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123B69">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#123B69">
 <title>Staff Login | RANZIX DIGITAL HUB</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#123B69;--sky:#42B9E8;--ink:#17324d;--muted:#687b8d}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;display:grid;place-items:center;background:linear-gradient(145deg,#eaf7fd,#f8fbff 58%,#e9f2fb);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink)}.wrap{width:min(100%,760px)}header{text-align:center;margin-bottom:24px}.logo{width:60px;height:60px;margin:0 auto 12px;border-radius:18px;background:var(--navy);color:white;display:grid;place-items:center;font-weight:900;font-size:21px;box-shadow:0 9px 24px #123b6930}h1{font-size:clamp(22px,4vw,29px);color:var(--navy);margin:0}header p{color:var(--muted);margin:7px 0 0;font-size:14px}.panel{background:white;border:1px solid #dceaf4;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 55px #123b6912}h2{text-align:center;color:var(--navy);margin:0 0 7px;font-size:22px}.hint{text-align:center;color:var(--muted);font-size:14px;margin:0 0 24px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px}.choice{display:block;text-decoration:none;color:inherit;border:1px solid #dceaf4;border-radius:17px;padding:22px;transition:.2s}.choice:hover{border-color:var(--sky);transform:translateY(-3px);box-shadow:0 12px 28px #123b6912}.icon{width:46px;height:46px;border-radius:14px;background:#eaf7fd;display:grid;place-items:center;font-size:22px;margin-bottom:14px}.choice h3{color:var(--navy);font-size:19px;margin:0 0 7px}.choice p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 16px}.go{font-size:14px;color:#087eae;font-weight:750}.back{display:block;text-align:center;text-decoration:none;color:var(--muted);font-size:13px;margin-top:22px}.foot{text-align:center;color:#8393a1;font-size:12px;margin-top:17px}@media(max-width:540px){.choices{grid-template-columns:1fr}.choice{padding:19px}}
-</style></head>
-<body><main class="wrap"><header><div class="logo">RDH</div><h1>RANZIX DIGITAL HUB</h1><p>One Hub, Endless Solutions</p></header><section class="panel"><h2>Staff Login</h2><p class="hint">लॉगिन करने के लिए अपना अकाउंट चुनें</p><div class="choices"><a class="choice" href="/ranzixdigitalhub/admin/"><div class="icon" aria-hidden="true">🛡️</div><h3>Admin Login</h3><p>Website management और सभी administrative कामों के लिए।</p><span class="go">Continue as Admin →</span></a><a class="choice" href="/ranzixdigitalhub/author/"><div class="icon" aria-hidden="true">✍️</div><h3>Author Login</h3><p>अपने लेख, पोस्ट और assigned content manage करने के लिए।</p><span class="go">Continue as Author →</span></a></div><a class="back" href="/ranzixdigitalhub/">← Back to Main Website</a></section><div class="foot">© RANZIX DIGITAL HUB</div></main></body></html>
+:root{--navy:#123B69;--sky:#42B9E8;--ink:#17283b;--muted:#60758a;font-family:Mukta,system-ui,sans-serif;color:var(--ink);background:#f2f7fc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#e6f5fc,#f7faff 60%,#e9f2fb)}
+.panel{width:min(100%,450px);background:#fff;border:1px solid #dce7f1;border-top:6px solid var(--sky);border-radius:20px;padding:28px;box-shadow:0 18px 55px #123b6918}
+.brand-row{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:13px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex-shrink:0}
+.brand{color:var(--navy);font-size:21px;font-weight:800;line-height:1.1}
+.brand small{display:block;color:var(--sky);font-size:11px;letter-spacing:.18em}
+.eyebrow{color:var(--muted);font-size:13px;margin:10px 0 20px}
+h1{font-size:24px;color:var(--navy);margin:0 0 4px}
+p.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.role-pill{background:#f3f9fd;border:1px solid #d5ebf7;border-radius:12px;padding:9px 11px;font-size:13px;color:var(--navy)}
+.role-pill b{display:block;font-size:14px}
+label{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+input{width:100%;padding:12px 13px;border:1px solid #cbd9e7;border-radius:10px;font:inherit}
+input:focus{outline:3px solid var(--sky);border-color:var(--navy)}
+button{width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:var(--navy);color:#fff;font:700 16px Mukta;cursor:pointer}
+button:hover{background:#0e2f54}
+button:disabled{opacity:.6;cursor:not-allowed}
+.msg{min-height:24px;margin-top:12px;color:#b42318;font-weight:600;font-size:14px}
+.msg.ok{color:#0f5132}
+.foot{margin-top:18px;padding-top:14px;border-top:1px solid #e6eef6;text-align:center;font-size:14px;color:var(--muted)}
+.foot a{color:var(--navy);font-weight:700;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<main class="panel">
+  <div class="brand-row">
+    <div class="logo">RDH</div>
+    <div class="brand">RANZIX DIGITAL HUB<small>STAFF ACCESS PORTAL</small></div>
+  </div>
+  <div class="eyebrow">ONE HUB, ENDLESS SOLUTIONS.</div>
+  <h1>Staff Login</h1>
+  <p class="sub">अपने Admin या Author अकाउंट से लॉगिन करें — डैशबोर्ड अपने-आप खुल जाएगा।</p>
+
+  <div class="roles">
+    <div class="role-pill"><b>🛡️ Admin</b>Website, posts &amp; authors control</div>
+    <div class="role-pill"><b>✍️ Author</b>Create &amp; submit posts for review</div>
+  </div>
+
+  <form id="loginForm">
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="username" placeholder="name@example.com" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+    <button id="submit" type="submit">Secure Login →</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+
+  <div class="foot">
+    <a href="../">← Back to Main Website</a>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
+<script>
+const SB_URL="https://gkimefbnyftbuvnkmuvc.supabase.co";
+const SB_KEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq";
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rdh-shared-auth"}});
+const form=document.getElementById("loginForm"),msg=document.getElementById("msg"),submit=document.getElementById("submit");
+
+function say(t,ok){msg.textContent=t;msg.className="msg"+(ok?" ok":"")}
+
+async function routeUser(){
+  say("Checking permissions…",true);
+  const {data:{session},error:se}=await sb.auth.getSession();
+  if(se||!session){say("");return}
+
+  const admin=await sb.rpc("is_super_admin");
+  if(!admin.error&&admin.data===true){
+    say("Admin verified. Opening Admin Dashboard…",true);
+    location.replace("../admin/");
+    return;
+  }
+
+  const profile=await sb.from("profiles").select("role,is_active").eq("user_id",session.user.id).maybeSingle();
+  if(profile.error){
+    say("Could not verify your role. Please try again or contact the administrator.");
+    return;
+  }
+  if(profile.data&&profile.data.role==="author"&&profile.data.is_active===true){
+    say("Author verified. Opening Author Dashboard…",true);
+    location.replace("../author/");
+    return;
+  }
+
+  await sb.auth.signOut();
+  say("This account does not have active Admin or Author access. Contact the administrator.");
+}
+
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  submit.disabled=true;
+  say("Signing in…",true);
+  const {error}=await sb.auth.signInWithPassword({
+    email:document.getElementById("email").value.trim(),
+    password:document.getElementById("password").value
+  });
+  if(error)say(error.message);
+  else await routeUser();
+  submit.disabled=false;
+});
+
+routeUser();
+</script>
+</body>
+</html>
