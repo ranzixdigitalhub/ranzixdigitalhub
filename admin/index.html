@@ -53,7 +53,7 @@ img.pv{max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
 <script>
 var SBURL="https://gkimefbnyftbuvnkmuvc.supabase.co",KEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq",BUCKET="website-assets",FN="smooth-responder";
-var sb=supabase.createClient(SBURL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rdh-admin-auth"}});
+var sb=supabase.createClient(SBURL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rdh-shared-auth"}});
 function $(i){return document.getElementById(i)}
 function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -119,9 +119,9 @@ shell();await refresh();show("posts")}
 async function logout(){await sb.auth.signOut();USER=null;ALL=[];loginView()}
 // ---------- layout ----------
 function shell(){var r=$("root");r.innerHTML="";var h=E("header"),w=E("div","w");var b=E("div","brand","RANZIX DIGITAL HUB");b.appendChild(E("small",null,"ADMIN DASHBOARD"));w.appendChild(b);w.appendChild(E("div","sp"));
-var vs=E("a","btn o s","View website");vs.href="../";w.appendChild(vs);w.appendChild(E("span","note","")).textContent=USER.email;w.lastChild.style.color="#fff";var lo=btn("Logout","o s",logout);w.appendChild(lo);h.appendChild(w);r.appendChild(h);
+var vs=E("a","btn o s","View website");vs.href="../";w.appendChild(vs);var sl=E("a","btn o s","Staff Login");sl.href="../login/";w.appendChild(sl);w.appendChild(E("span","note","")).textContent=USER.email;w.lastChild.style.color="#fff";var lo=btn("Logout","o s",logout);w.appendChild(lo);h.appendChild(w);r.appendChild(h);
 var m=E("main"),mw=E("div","w");mw.id="main";m.appendChild(mw);r.appendChild(m)}
-async function refresh(){var r=await sb.from("posts").select("id,status,author_id,created_at,updated_at,data").order("created_at",{ascending:false}).limit(1000);if(r.error){toast("Could not load posts: "+r.error.message,true);return}ALL=r.data||[]}
+async function refresh(){var r=await sb.from("posts").select("id,status,author_id,admin_feedback,created_at,updated_at,data").order("created_at",{ascending:false}).limit(1000);if(r.error){toast("Could not load posts: "+r.error.message,true);return}ALL=r.data||[]}
 function tabs(){var t=E("div","tabs"),pend=ALL.filter(function(p){return p.status=="pending_review"}).length;
 [["posts","Posts"],["approvals","Approvals"+(pend?" ("+pend+")":"")],["authors","Authors"],["new","+ New post"]].forEach(function(x){var b=btn(x[1],"o"+(TAB==x[0]?" on":""),function(){show(x[0])});t.appendChild(b)});return t}
 function show(tab,row){TAB=tab;var m=$("main");m.innerHTML="";if(tab=="posts"||tab=="approvals"||tab=="authors"){m.appendChild(tabs());(tab=="posts"?listView:(tab=="authors"?authorsView:approvalView))(m)}else{m.appendChild(tabs());editorView(m,tab=="edit"?row:null)}window.scrollTo(0,0)}
@@ -223,7 +223,7 @@ var o=Object.assign({},d);delete o.sample;
 Object.assign(o,{id:id,cat:cat.value,uni:uni,utype:isU?ut.value:"",title:ti.value.trim(),summary:su.value.trim(),img:st.img,pdf:st.pdf,pdfName:st.pname,
 sections:S.map(function(s){return{t:s.ti.value.trim(),h:s.ed.get()}}),links:links,author:au.value.trim()||"RANZIX DIGITAL HUB",date:dt.value||today,upd:ud.value||today,seoT:se.value.trim(),seoD:sd.value.trim(),featured:fc.checked,isNew:nc.checked});return o}
 async function save(publish){var b=[].slice.call(f.querySelectorAll("button"));b.forEach(function(x){x.disabled=true});
-try{var o=await collect();msg.textContent="Saving…";var r;if(isNew&&!row)r=await sb.from("posts").insert({id:id,data:o,status:"draft"}).select("id").single();else r=await sb.from("posts").update({data:o,updated_at:new Date().toISOString()}).eq("id",id).select("id").maybeSingle();if(r.error)throw new Error(r.error.message);if(!r.data||!r.data.id)throw new Error("Post was not saved. Check your access or refresh the post list.");
+try{var o=await collect();msg.textContent="Saving…";var r;if(isNew&&!row)r=await sb.from("posts").insert({id:id,author_id:USER.id,data:o,status:"draft"}).select("id").single();else r=await sb.from("posts").update({data:o,updated_at:new Date().toISOString()}).eq("id",id).select("id").maybeSingle();if(r.error)throw new Error(r.error.message);if(!r.data||!r.data.id)throw new Error("Post was not saved. Check your access or refresh the post list.");
 if(publish){var x=await sb.rpc("approve_post",{p_id:id});if(x.error)throw new Error(x.error.message)}
 toast(publish?"Published ✓":"Saved ✓");await refresh();show("posts")}catch(e){msg.textContent="";toast(e.message||String(e),true)}finally{b.forEach(function(x){x.disabled=false})}}
 var bar=E("div","row");
