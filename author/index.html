@@ -68,7 +68,22 @@ function readSession(){try{const raw=localStorage.getItem(STORAGE_KEY)||sessionS
 function writeSession(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}try{sessionStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}}
 function clearSession(){try{localStorage.removeItem(STORAGE_KEY)}catch{}try{sessionStorage.removeItem(STORAGE_KEY)}catch{}}
 function authHeaders(extra){return Object.assign({apikey:SB_KEY,Authorization:"Bearer "+SESSION.access_token,"Content-Type":"application/json"},extra||{})}
+/* database ke asli column naam ke liye */
 async function sb(path,opts={}){
+  const isP=path.startsWith("/rest/v1/posts"),isU=path.startsWith("/rest/v1/profiles");
+  const fix=x=>{
+    if(isP){const o={};["id","data","status","author_id","updated_at","published_at"].forEach(k=>{if(k in x)o[k]=x[k]});if(x.status==="pending")o.submitted_at=new Date().toISOString();return o}
+    if(isU&&"active" in x){x=Object.assign({},x,{is_active:x.active});delete x.active}
+    return x};
+  if(isP)path=path.replace(/select=[^&]*/,"select=id,status,data,author_id,updated_at,published_at");
+  if(isU)path=path.replace("?id=eq.","?user_id=eq.").replace(/select=[^&]*/,"select=user_id,email,full_name,role,is_active,created_at");
+  if((isP||isU)&&opts.body){const b=JSON.parse(opts.body);opts=Object.assign({},opts,{body:JSON.stringify(Array.isArray(b)?b.map(fix):fix(b))})}
+  let data=await sbRaw(path,opts);
+  if(Array.isArray(data)&&isP)data=data.map(r=>{const d=r.data||{};return Object.assign({},r,{title:d.title||"",cat:d.cat||"",featured:!!d.featured,is_new:!!d.isNew,author_name:d.author||""})});
+  if(Array.isArray(data)&&isU)data=data.map(r=>Object.assign({},r,{id:r.user_id,active:r.is_active}));
+  return data;
+}
+async function sbRaw(path,opts={}){
   const res=await fetch(SB_URL+path,Object.assign({},opts,{headers:authHeaders(opts.headers)}));
   const txt=await res.text();
   let data=null;try{data=txt?JSON.parse(txt):null}catch{data=txt}
@@ -182,7 +197,8 @@ function renderEditor(existing){
       const date=document.getElementById("f_date").value||new Date().toISOString().slice(0,10);
       const payloadData=Object.assign({},d,{id,cat:document.getElementById("f_cat").value,title,date,upd:new Date().toISOString().slice(0,10),summary:document.getElementById("f_sum").value.trim(),dates:document.getElementById("f_dates").value.trim(),fee:document.getElementById("f_fee").value.trim(),elig:document.getElementById("f_elig").value.trim(),ap:links[0]||"",nt:links[1]||"",off:links[2]||"",body:document.getElementById("f_body").innerHTML,author:authorName,status});
       const row={id,slug:id,title,cat:payloadData.cat,status,featured:false,is_new:true,author_id:SESSION.user.id,author_name:authorName,published_at:null,updated_at:new Date().toISOString(),data:payloadData};
-      await sb("/rest/v1/posts?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([row])});
+      await sb("/rest/v1/posts?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([Object.assign({},row,{status:"draft"})])});
+      if(status==="pending")await sb("/rest/v1/posts?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status,data:payloadData,updated_at:row.updated_at})});
       toast(status==="pending"?"Submitted for review":"Saved as draft");
       await refresh();show("posts");
     }catch(e){ee.textContent=e.message}
@@ -190,19 +206,11 @@ function renderEditor(existing){
   const bar=document.getElementById("bar");
   bar.appendChild(btn("Save Draft","o",()=>saveAs("draft")));
   bar.appendChild(btn("Submit for Review","ok",()=>saveAs("pending")));
-  if(existing&&existing.status==="draft"){
-    const dd=btn("Delete Draft","bad",async()=>{
-      if(!confirm("Delete this draft?"))return;
-      await sb("/rest/v1/posts?id=eq."+encodeURIComponent(existing.id),{method:"DELETE"});
-      toast("Deleted");await refresh();show("posts");
-    });
-    bar.appendChild(dd);
-  }
   bar.appendChild(btn("Cancel","o",function(){show("posts")}));
   document.getElementById("ef").onsubmit=function(e){e.preventDefault()};
 }
 
-gate().catch(function(){location.replace("../login/")});
+gate().catch(function(err){app.innerHTML='<div class="card"><h3>Dashboard load nahi hua</h3><p class="err">'+esc(err&&err.message||err)+'</p><p class="mute">Is error ka screenshot bhejiye, phir Sign Out dabaiye.</p></div>'});
 </script>
 </body>
 </html>
