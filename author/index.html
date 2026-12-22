@@ -40,6 +40,7 @@ th{color:var(--blue);font-weight:700}
 .edtb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .ed{min-height:200px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);overflow:auto}
 .ed table{border-collapse:collapse;width:100%}.ed td,.ed th{border:1px solid var(--line);padding:6px}
+.ed img{max-width:100%;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--blue);color:#fff;padding:9px 18px;border-radius:999px;font-weight:700;z-index:40}
 [hidden]{display:none!important}
 </style>
@@ -198,7 +199,8 @@ function renderEditor(existing){
         <div class="edtb"><button type="button" class="btn o s" data-cmd="bold">B</button><button type="button" class="btn o s" data-cmd="italic">I</button><button type="button" class="btn o s" data-cmd="insertUnorderedList">• List</button><button type="button" class="btn o s" data-x="h2">Heading</button><button type="button" class="btn o s" data-x="p">Normal</button><button type="button" class="btn o s" data-x="link">Link</button><button type="button" class="btn o s" data-x="table">Table</button></div>
         <div class="ed" id="f_body" contenteditable="true">${d.body||""}</div>
       </div>
-      <label>Important Links (har line mein: Naam | https://link)<textarea id="f_more" placeholder="Download Link | https://example.com/file">${esc(Array.isArray(d.links)?d.links.map(x=>x.l+" | "+x.u).join("\n"):(d.more||""))}</textarea></label>
+      <div><b>Important Links</b><div id="f_rows" style="display:grid;gap:8px;margin:6px 0"></div><button type="button" class="btn o s" id="f_add">+ Link jodo</button></div>
+      <label hidden><textarea id="f_more" placeholder="Download Link | https://example.com/file">${esc(Array.isArray(d.links)?d.links.map(x=>x.l+" | "+x.u).join("\n"):(d.more||""))}</textarea></label>
       <label>PDF file (5 MB tak)<input type="file" id="f_pdf" accept="application/pdf"></label>
       <div class="row"><span class="mute" id="f_pdfn"></span><button type="button" class="btn o s" id="f_pdfrm" hidden>PDF hatao</button></div>
       <div class="err" id="ee"></div>
@@ -223,6 +225,18 @@ function renderEditor(existing){
     catch(e){pf.value="";document.getElementById("ee").textContent="PDF upload nahi hui: "+e.message}
     uploading=false;
   };
+  document.getElementById("f_body").addEventListener("click",e=>{
+    const t=e.target;if(t.tagName!=="IMG"||!confirm("Ye photo body se hatani hai?"))return;
+    const src=t.getAttribute("src");t.remove();
+    if(Array.isArray(d.sections))d.sections=d.sections.map(x=>{if(!x||!x.h)return x;const doc=new DOMParser().parseFromString(x.h,"text/html");doc.querySelectorAll("img").forEach(i=>{if(i.getAttribute("src")===src)i.remove()});return Object.assign({},x,{h:doc.body.innerHTML})});
+    toast("Photo hat gayi. Ab Save dabaiye");
+  });
+  const rows=document.getElementById("f_rows"),more=document.getElementById("f_more");
+  const sync=()=>{more.value=[...rows.children].map(r=>{const t=r.querySelector(".lt").value.trim().replace(/\n/g," ");let u=r.querySelector(".lu").value.trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;u=u.replace(/^http:/i,"https:").replace(/\|/g,"%7C");return t||u?(t||"Click Here")+" | "+u:""}).filter(x=>x&&!x.endsWith("| ")).join("\n")};
+  const addRow=(t,u)=>{const r=document.createElement("div");r.className="row";r.innerHTML='<input class="lt" placeholder="Title (jaise Apply Online)" style="flex:1 1 200px;width:auto"><input class="lu" type="text" inputmode="url" placeholder="https://link" style="flex:2 1 260px;width:auto"><button type="button" class="btn bad s">Hatao</button>';r.querySelector(".lt").value=t;r.querySelector(".lu").value=u;r.oninput=sync;r.querySelector("button").onclick=()=>{r.remove();sync()};rows.appendChild(r)};
+  more.value.split("\n").forEach(x=>{const k=x.lastIndexOf("|");if(k>0)addRow(x.slice(0,k).trim(),x.slice(k+1).trim())});
+  if(!rows.children.length)addRow("","");
+  document.getElementById("f_add").onclick=()=>addRow("","");
   const prev=document.getElementById("f_prev"),rm=document.getElementById("f_rm"),pick=document.getElementById("f_img");
   const paint=()=>{prev.hidden=rm.hidden=!img;if(img)prev.src=/^\.\//.test(img)?"../"+img.slice(2):img};
   paint();
