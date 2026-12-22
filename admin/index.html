@@ -273,12 +273,23 @@ function renderEditor(v,existing){
   };
 }
 function renderUsers(v){
-  v.innerHTML=`<div class="card"><h3 style="margin-top:0">Staff Accounts</h3><p class="mute">Create auth users in Supabase Dashboard → Authentication → Users, then manage their role and active state here.</p><div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Save</th></tr></thead><tbody>${USERS.map(u=>`<tr data-id="${esc(u.id)}">
+  v.innerHTML=`<div class="card"><h3 style="margin-top:0">Staff Accounts</h3><p class="mute">Create auth users in Supabase Dashboard → Authentication → Users, then manage their role and active state here.</p><div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Save</th><th>Naya Password</th></tr></thead><tbody>${USERS.map(u=>`<tr data-id="${esc(u.id)}">
     <td>${esc(u.full_name||"")}</td><td>${esc(u.email||"")}</td>
     <td><select class="r">${["author","admin","viewer"].includes(u.role)?"":`<option selected value="${esc(u.role)}">${esc(u.role)}</option>`}<option value="author" ${u.role==="author"?"selected":""}>author</option><option value="admin" ${u.role==="admin"?"selected":""}>admin</option><option value="viewer" ${u.role==="viewer"?"selected":""}>viewer</option></select></td>
     <td><input type="checkbox" class="a" ${u.active!==false?"checked":""} style="width:auto"></td>
     <td><button class="btn s saveU">Save</button></td>
+    <td>${u.role==="author"?'<div class="row"><input type="password" class="np" autocomplete="new-password" placeholder="12+ akshar" style="max-width:160px"><button type="button" class="btn o s setP">Set</button></div>':""}</td>
   </tr>`).join("")}</tbody></table></div></div>`;
+  v.querySelectorAll(".setP").forEach(b=>b.onclick=async()=>{
+    const tr=b.closest("tr"),box=tr.querySelector(".np");
+    if(box.value.length<12){toast("Password kam se kam 12 akshar ka rakhiye");return}
+    b.disabled=true;
+    try{
+      const r=await sbRaw("/functions/v1/set-author-password",{method:"POST",body:JSON.stringify({user_id:tr.dataset.id,password:box.value})});
+      box.value="";toast(r&&r.message||"Password set ho gaya");
+    }catch(err){toast("Error: "+err.message)}
+    b.disabled=false;
+  });
   v.querySelectorAll(".saveU").forEach(b=>b.onclick=async()=>{
     const tr=b.closest("tr");const id=tr.dataset.id;
     try{
