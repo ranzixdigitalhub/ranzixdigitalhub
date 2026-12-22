@@ -71,7 +71,22 @@ function readSession(){try{const raw=localStorage.getItem(STORAGE_KEY)||sessionS
 function writeSession(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}try{sessionStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}}
 function clearSession(){try{localStorage.removeItem(STORAGE_KEY)}catch{}try{sessionStorage.removeItem(STORAGE_KEY)}catch{}}
 function authHeaders(extra){return Object.assign({apikey:SB_KEY,Authorization:"Bearer "+SESSION.access_token,"Content-Type":"application/json"},extra||{})}
+/* database ke asli column naam ke liye */
 async function sb(path,opts={}){
+  const isP=path.startsWith("/rest/v1/posts"),isU=path.startsWith("/rest/v1/profiles");
+  const fix=x=>{
+    if(isP){const o={};["id","data","status","author_id","updated_at","published_at"].forEach(k=>{if(k in x)o[k]=x[k]});if(x.status==="pending")o.submitted_at=new Date().toISOString();return o}
+    if(isU&&"active" in x){x=Object.assign({},x,{is_active:x.active});delete x.active}
+    return x};
+  if(isP)path=path.replace(/select=[^&]*/,"select=id,status,data,author_id,updated_at,published_at");
+  if(isU)path=path.replace("?id=eq.","?user_id=eq.").replace(/select=[^&]*/,"select=user_id,email,full_name,role,is_active,created_at");
+  if((isP||isU)&&opts.body){const b=JSON.parse(opts.body);opts=Object.assign({},opts,{body:JSON.stringify(Array.isArray(b)?b.map(fix):fix(b))})}
+  let data=await sbRaw(path,opts);
+  if(Array.isArray(data)&&isP)data=data.map(r=>{const d=r.data||{};return Object.assign({},r,{title:d.title||"",cat:d.cat||"",featured:!!d.featured,is_new:!!d.isNew,author_name:d.author||""})});
+  if(Array.isArray(data)&&isU)data=data.map(r=>Object.assign({},r,{id:r.user_id,active:r.is_active}));
+  return data;
+}
+async function sbRaw(path,opts={}){
   const res=await fetch(SB_URL+path,Object.assign({},opts,{headers:authHeaders(opts.headers)}));
   const txt=await res.text();
   let data=null;try{data=txt?JSON.parse(txt):null}catch{data=txt}
@@ -89,7 +104,9 @@ async function refreshSession(){
 }
 async function loadProfile(){
   const rows=await sb("/rest/v1/profiles?id=eq."+encodeURIComponent(SESSION.user.id)+"&select=id,email,full_name,role,active");
-  return rows[0]||null;
+  let p=rows[0]||null;
+  try{if(await sbRaw("/rest/v1/rpc/is_super_admin",{method:"POST",body:"{}"})===true)p=Object.assign({email:SESSION.user.email,active:true},p,{role:"admin"})}catch{}
+  return p;
 }
 function loginView(msg){
   document.getElementById("who").textContent="";
@@ -258,7 +275,7 @@ function renderEditor(v,existing){
 function renderUsers(v){
   v.innerHTML=`<div class="card"><h3 style="margin-top:0">Staff Accounts</h3><p class="mute">Create auth users in Supabase Dashboard → Authentication → Users, then manage their role and active state here.</p><div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Save</th></tr></thead><tbody>${USERS.map(u=>`<tr data-id="${esc(u.id)}">
     <td>${esc(u.full_name||"")}</td><td>${esc(u.email||"")}</td>
-    <td><select class="r"><option value="author" ${u.role==="author"?"selected":""}>author</option><option value="admin" ${u.role==="admin"?"selected":""}>admin</option><option value="viewer" ${u.role==="viewer"?"selected":""}>viewer</option></select></td>
+    <td><select class="r">${["author","admin","viewer"].includes(u.role)?"":`<option selected value="${esc(u.role)}">${esc(u.role)}</option>`}<option value="author" ${u.role==="author"?"selected":""}>author</option><option value="admin" ${u.role==="admin"?"selected":""}>admin</option><option value="viewer" ${u.role==="viewer"?"selected":""}>viewer</option></select></td>
     <td><input type="checkbox" class="a" ${u.active!==false?"checked":""} style="width:auto"></td>
     <td><button class="btn s saveU">Save</button></td>
   </tr>`).join("")}</tbody></table></div></div>`;
