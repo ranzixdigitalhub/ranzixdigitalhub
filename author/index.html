@@ -39,6 +39,7 @@ th{color:var(--blue);font-weight:700}
 .err{color:var(--bad);font-weight:600;min-height:1.2em}
 .edtb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .ed{min-height:200px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);overflow:auto}
+.ed table{border-collapse:collapse;width:100%}.ed td,.ed th{border:1px solid var(--line);padding:6px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--blue);color:#fff;padding:9px 18px;border-radius:999px;font-weight:700;z-index:40}
 [hidden]{display:none!important}
 </style>
@@ -89,6 +90,18 @@ async function sbRaw(path,opts={}){
   let data=null;try{data=txt?JSON.parse(txt):null}catch{data=txt}
   if(!res.ok)throw new Error((data&&(data.msg||data.message||data.error_description))||("HTTP "+res.status));
   return data;
+}
+async function uploadPhoto(file){
+  const bmp=await createImageBitmap(file),k=Math.min(1,1200/bmp.width),c=document.createElement("canvas");
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+  return putFile(blob,".jpg","image/jpeg");
+}
+async function putFile(blob,ext,type){
+  const path="post-images/"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)+ext;
+  await sbRaw("/storage/v1/object/"+path,{method:"POST",headers:{"Content-Type":type},body:blob});
+  return SB_URL+"/storage/v1/object/public/"+path;
 }
 async function refreshSession(){
   if(!SESSION||!SESSION.refresh_token)return false;
@@ -161,6 +174,7 @@ async function submitForReview(p){
 function btn(label,cls,fn){const b=document.createElement("button");b.type="button";b.className="btn "+(cls||"");b.textContent=label;b.onclick=fn;return b}
 function renderEditor(existing){
   const d=existing&&existing.data||{};
+  let img=d.img||"",uploading=false,pdf=d.pdf||"",pdfName=d.pdfName||"";
   const id=existing?existing.id:("p_"+Date.now().toString(36));
   const authorName=SESSION.profile.full_name||SESSION.profile.email;
   app.innerHTML=`<div class="card"><h3 style="margin-top:0">${existing?"Edit Post":"New Post"}</h3>
@@ -172,6 +186,8 @@ function renderEditor(existing){
         <label>Date<input id="f_date" type="date" value="${esc(d.date||new Date().toISOString().slice(0,10))}"></label>
       </div>
       <label>Summary<textarea id="f_sum">${esc(d.summary||"")}</textarea></label>
+    <label>Photo (JPG / PNG)<input type="file" id="f_img" accept="image/jpeg,image/png,image/webp"></label>
+    <div><img id="f_prev" alt="" hidden style="max-width:260px;border-radius:10px;display:block;margin-bottom:6px"><button type="button" class="btn o s" id="f_rm" hidden>Photo hatao</button></div>
       <div class="grid">
         <label>Important Dates<textarea id="f_dates">${esc(d.dates||"")}</textarea></label>
         <label>Application Fee<textarea id="f_fee">${esc(d.fee||"")}</textarea></label>
@@ -179,13 +195,45 @@ function renderEditor(existing){
         <label>Links (Apply, Notification, Official — one per line)<textarea id="f_links">${esc([d.ap,d.nt,d.off].map(x=>x||"").join("\n"))}</textarea></label>
       </div>
       <div><label>Body</label>
-        <div class="edtb"><button type="button" class="btn o s" data-cmd="bold">B</button><button type="button" class="btn o s" data-cmd="italic">I</button><button type="button" class="btn o s" data-cmd="insertUnorderedList">• List</button></div>
+        <div class="edtb"><button type="button" class="btn o s" data-cmd="bold">B</button><button type="button" class="btn o s" data-cmd="italic">I</button><button type="button" class="btn o s" data-cmd="insertUnorderedList">• List</button><button type="button" class="btn o s" data-x="h2">Heading</button><button type="button" class="btn o s" data-x="p">Normal</button><button type="button" class="btn o s" data-x="link">Link</button><button type="button" class="btn o s" data-x="table">Table</button></div>
         <div class="ed" id="f_body" contenteditable="true">${d.body||""}</div>
       </div>
+      <label>Important Links (har line mein: Naam | https://link)<textarea id="f_more" placeholder="Download Link | https://example.com/file">${esc(Array.isArray(d.links)?d.links.map(x=>x.l+" | "+x.u).join("\n"):(d.more||""))}</textarea></label>
+      <label>PDF file (5 MB tak)<input type="file" id="f_pdf" accept="application/pdf"></label>
+      <div class="row"><span class="mute" id="f_pdfn"></span><button type="button" class="btn o s" id="f_pdfrm" hidden>PDF hatao</button></div>
       <div class="err" id="ee"></div>
       <div class="row" id="bar"></div>
     </form></div>`;
   document.getElementById("f_cat").value=existing?existing.cat:"jobs";
+  app.querySelectorAll("[data-x]").forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{
+    const x=b.dataset.x;
+    if(x==="h2"||x==="p")document.execCommand("formatBlock",false,x);
+    else if(x==="table")document.execCommand("insertHTML",false,"<table><tr><th>Naam</th><th>Jankari</th></tr><tr><td>-</td><td>-</td></tr><tr><td>-</td><td>-</td></tr></table><p><br></p>");
+    else{if(String(getSelection()).length===0){toast("Pehle shabd select kijiye");return}const u=prompt("Link (https://…)");if(u&&u.startsWith("https://"))document.execCommand("createLink",false,u)}
+  }});
+  const pn=document.getElementById("f_pdfn"),prm=document.getElementById("f_pdfrm"),pf=document.getElementById("f_pdf");
+  const paintPdf=()=>{pn.textContent=pdf?"📄 "+(pdfName||"PDF juda hua hai"):"";prm.hidden=!pdf};
+  paintPdf();
+  prm.onclick=()=>{pdf=pdfName="";pf.value="";paintPdf()};
+  pf.onchange=async()=>{
+    const file=pf.files[0];if(!file)return;
+    if(file.type!=="application/pdf"||file.size>5242880){pf.value="";toast("Sirf 5 MB tak ka PDF");return}
+    uploading=true;toast("PDF upload ho rahi hai…");
+    try{pdf=await putFile(file,".pdf","application/pdf");pdfName=file.name;paintPdf();toast("PDF jud gayi ✓")}
+    catch(e){pf.value="";document.getElementById("ee").textContent="PDF upload nahi hui: "+e.message}
+    uploading=false;
+  };
+  const prev=document.getElementById("f_prev"),rm=document.getElementById("f_rm"),pick=document.getElementById("f_img");
+  const paint=()=>{prev.hidden=rm.hidden=!img;if(img)prev.src=/^\.\//.test(img)?"../"+img.slice(2):img};
+  paint();
+  rm.onclick=()=>{img="";pick.value="";paint()};
+  pick.onchange=async()=>{
+    const file=pick.files[0];if(!file)return;
+    uploading=true;toast("Photo upload ho rahi hai…");
+    try{img=await uploadPhoto(file);paint();toast("Photo jud gayi ✓")}
+    catch(e){pick.value="";document.getElementById("ee").textContent="Photo upload nahi hui: "+e.message}
+    uploading=false;
+  };
   app.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>document.execCommand(b.dataset.cmd,false,null));
   const saveAs=async status=>{
     const ee=document.getElementById("ee");
@@ -193,9 +241,12 @@ function renderEditor(existing){
     if(!title){ee.textContent="Title is required.";return}
     ee.textContent="Saving…";
     try{
+      if(uploading)throw new Error("Photo abhi upload ho rahi hai, thoda rukiye");
       const links=document.getElementById("f_links").value.split(/\r?\n/).map(s=>s.trim());
       const date=document.getElementById("f_date").value||new Date().toISOString().slice(0,10);
-      const payloadData=Object.assign({},d,{id,cat:document.getElementById("f_cat").value,title,date,upd:new Date().toISOString().slice(0,10),summary:document.getElementById("f_sum").value.trim(),dates:document.getElementById("f_dates").value.trim(),fee:document.getElementById("f_fee").value.trim(),elig:document.getElementById("f_elig").value.trim(),ap:links[0]||"",nt:links[1]||"",off:links[2]||"",body:document.getElementById("f_body").innerHTML,author:authorName,status});
+      const more=document.getElementById("f_more").value.trim();
+      const extra=Array.isArray(d.links)?{links:more.split("\n").map(x=>{const k=x.lastIndexOf("|");return{l:x.slice(0,k).trim(),u:x.slice(k+1).trim()}}).filter(x=>x.l&&x.u)}:{more};
+      const payloadData=Object.assign({},d,extra,{pdf,pdfName,img,id,cat:document.getElementById("f_cat").value,title,date,upd:new Date().toISOString().slice(0,10),summary:document.getElementById("f_sum").value.trim(),dates:document.getElementById("f_dates").value.trim(),fee:document.getElementById("f_fee").value.trim(),elig:document.getElementById("f_elig").value.trim(),ap:links[0]||"",nt:links[1]||"",off:links[2]||"",body:document.getElementById("f_body").innerHTML,author:authorName,status});
       const row={id,slug:id,title,cat:payloadData.cat,status,featured:false,is_new:true,author_id:SESSION.user.id,author_name:authorName,published_at:null,updated_at:new Date().toISOString(),data:payloadData};
       await sb("/rest/v1/posts?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([Object.assign({},row,{status:"draft"})])});
       if(status==="pending")await sb("/rest/v1/posts?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status,data:payloadData,updated_at:row.updated_at})});
