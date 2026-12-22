@@ -64,56 +64,37 @@ button:disabled{opacity:.6;cursor:not-allowed}
   </div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
 <script>
 const SB_URL="https://gkimefbnyftbuvnkmuvc.supabase.co";
 const SB_KEY="sb_publishable__VQPYOjSC2Li_0ILTQmYSw_sZelnytq";
-const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rdh-shared-auth"}});
+const STORAGE_KEY="rdh_staff_session_v1";
 const form=document.getElementById("loginForm"),msg=document.getElementById("msg"),submit=document.getElementById("submit");
-
 function say(t,ok){msg.textContent=t;msg.className="msg"+(ok?" ok":"")}
-
-async function routeUser(){
+function readSession(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||sessionStorage.getItem(STORAGE_KEY))}catch{return null}}
+function writeSession(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}try{sessionStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}}
+function clearSession(){try{localStorage.removeItem(STORAGE_KEY)}catch{}try{sessionStorage.removeItem(STORAGE_KEY)}catch{}}
+async function routeUser(s){
   say("Checking permissions…",true);
-  const {data:{session},error:se}=await sb.auth.getSession();
-  if(se||!session){say("");return}
-
-  const admin=await sb.rpc("is_super_admin");
-  if(!admin.error&&admin.data===true){
-    say("Admin verified. Opening Admin Dashboard…",true);
-    location.replace("../admin/");
-    return;
-  }
-
-  const profile=await sb.from("profiles").select("role,is_active").eq("user_id",session.user.id).maybeSingle();
-  if(profile.error){
-    say("Could not verify your role. Please try again or contact the administrator.");
-    return;
-  }
-  if(profile.data&&profile.data.role==="author"&&profile.data.is_active===true){
-    say("Author verified. Opening Author Dashboard…",true);
-    location.replace("../author/");
-    return;
-  }
-
-  await sb.auth.signOut();
-  say("This account does not have active Admin or Author access. Contact the administrator.");
+  const res=await fetch(SB_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(s.user.id)+"&select=role,active",{headers:{apikey:SB_KEY,Authorization:"Bearer "+s.access_token}});
+  if(res.status===401){clearSession();say("Session expired. Please log in again.");return}
+  if(!res.ok){say("Could not verify your role (HTTP "+res.status+").");return}
+  const p=(await res.json())[0];
+  if(p&&p.active!==false&&(p.role==="admin"||p.role==="author")){location.replace("../"+p.role+"/");return}
+  clearSession();say("This account does not have active Admin or Author access.");
 }
-
 form.addEventListener("submit",async e=>{
-  e.preventDefault();
-  submit.disabled=true;
-  say("Signing in…",true);
-  const {error}=await sb.auth.signInWithPassword({
-    email:document.getElementById("email").value.trim(),
-    password:document.getElementById("password").value
-  });
-  if(error)say(error.message);
-  else await routeUser();
+  e.preventDefault();submit.disabled=true;say("Signing in…",true);
+  try{
+    const res=await fetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value})});
+    const d=await res.json();
+    if(!res.ok)throw new Error(d.error_description||d.msg||"Sign in failed");
+    const s={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at||0,user:d.user};
+    writeSession(s);await routeUser(s);
+  }catch(err){say(err.message)}
   submit.disabled=false;
 });
-
-routeUser();
+const old=readSession();
+if(old&&old.user&&(!old.expires_at||old.expires_at*1000>Date.now()+60000))routeUser(old).catch(err=>say(err.message));
 </script>
 </body>
 </html>
