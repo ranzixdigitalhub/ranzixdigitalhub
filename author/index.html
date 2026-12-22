@@ -199,7 +199,7 @@ function renderEditor(existing){
     bar.appendChild(dd);
   }
   bar.appendChild(btn("Cancel","o",function(){show("posts")}));
-  f.onsubmit=function(e){e.preventDefault()};
+  document.getElementById("ef").onsubmit=function(e){e.preventDefault()};
 }
 
 gate().catch(function(){location.replace("../login/")});
