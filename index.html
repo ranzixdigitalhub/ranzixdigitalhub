@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi" data-frame-refused-watch=""><head>
+<html lang="hi"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RANZIX DIGITAL HUB – Jobs, Results, Admit Cards &amp; Digital Services</title>
@@ -345,6 +345,37 @@ var url=location.href.split("#")[0]+"#post-"+p.id,sh=E("div","row");d.appendChil
 [["WhatsApp","https://wa.me/?text="+encodeURIComponent(p.title+" "+url)],["Telegram","https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(p.title)],["Facebook","https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)]].forEach(function(x){sh.appendChild(lnkBtn(x[1],x[0]))});
 var cp=E("button","btn o s",X("Copy Link","लिंक कॉपी करें"));cp.type="button";var ci=E("input");ci.readOnly=true;ci.value=url;ci.hidden=true;ci.setAttribute("aria-label","Link");cp.onclick=function(){var ok=false;try{ci.hidden=false;ci.select();ok=document.execCommand("copy")}catch(e){}if(ok){cp.textContent="✓";ci.hidden=true}else{ci.hidden=false;ci.select()}};sh.appendChild(cp);d.appendChild(sh);d.appendChild(ci);
 var r2=E("div","row"),w=E("a","btn",X("Ask us on WhatsApp","WhatsApp पर पूछें"));w.href=wa("Hello RANZIX, I want help with: "+p.title);w.target="_blank";w.rel="noopener";var bk=E("a","btn o",X("← Back","← वापस"));bk.href="#"+p.cat;r2.append(w,bk);d.appendChild(r2)}
+
+/* ---- Restored: page routing and page builders ---- */
+var SB={migrated:false,ids:[]};
+var DEFD="RANZIX DIGITAL HUB, Sitamarhi, Bihar: job, result, admit card, admission and scholarship updates plus digital service assistance.";
+function lines(t){return String(t||"").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean)}
+function setMeta(t){var m=document.querySelector('meta[name="description"]');if(m)m.content=t}
+function badges(box,p){if(p.isNew)box.appendChild(E("span","nw","NEW"));if(p.sample)box.appendChild(E("span","smp",X("Sample","नमूना")))}
+function plink(p){var a=E("a",null,p.title);a.href="#post-"+p.id;return a}
+function block(k){var b=E("div","pb"),h=E("h3",null,cname(k)),u=E("ul"),m=E("div","more"),a=E("a","btn s",X("View all","सभी देखें"));sorted(function(p){return p.cat==k}).slice(0,8).forEach(function(p){var l=E("li");l.appendChild(plink(p));badges(l,p);u.appendChild(l)});if(!u.children.length)u.appendChild(E("li",null,X("No updates yet.","अभी कोई अपडेट नहीं।")));a.href="#"+k;m.appendChild(a);b.append(h,u,m);return b}
+function home(){var mq=$("mq");mq.innerHTML="";var tr=E("div","tr"),run=E("div","in");sorted(function(p){return p.isNew}).slice(0,10).forEach(function(p){run.appendChild(plink(p))});tr.appendChild(run);mq.append(E("b",null,X("Latest","ताज़ा")),tr);
+var f=sorted(function(p){return p.featured}).slice(0,6),fh=$("fh");fh.innerHTML="";$("fhw").hidden=!f.length;f.forEach(function(p){var a=E("a","fc");a.href="#post-"+p.id;if(safe(p.img)){var i=E("img");i.src=p.img;i.alt=p.title;a.appendChild(i)}var d=E("div","fb");d.appendChild(E("span","bdg",cname(p.cat)));d.appendChild(E("b",null,p.title));a.appendChild(d);fh.appendChild(a)});
+var g=$("pg");g.innerHTML="";["jobs","admit","results","admissions","university","scholarships","schemes","answerkeys","syllabus"].forEach(function(k){g.appendChild(block(k))});
+$("sb").hidden=!D.posts.some(function(p){return p.sample});
+[["sw","wac"],["st","tg"],["si","ig"]].forEach(function(x){if(safe(D.set[x[1]]))$(x[0]).href=D.set[x[1]]})}
+function listPage(A,k){document.title=cname(k)+" – RANZIX DIGITAL HUB";A.appendChild(E("h2","pg",cname(k)));var box=E("div");A.appendChild(box);fill(box,sorted(function(p){return p.cat==k}),X("No updates yet.","अभी कोई अपडेट नहीं।"))}
+function save_(blob,name){var a=E("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function toCanvas(file,w,h){return createImageBitmap(file).then(function(img){var W=w||img.width,H=h||(w?Math.round(img.height*w/img.width):img.height),c=E("canvas");c.width=W;c.height=H;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);return c})}
+function makePdf(c){var bin=atob(c.toDataURL("image/jpeg",.9).split(",")[1]),W=595,H=Math.round(595*c.height/c.width),draw="q "+W+" 0 0 "+H+" 0 0 cm /I Do Q",o=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 "+W+" "+H+"]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>","<</Type/XObject/Subtype/Image/Width "+c.width+"/Height "+c.height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+bin.length+">>stream\n"+bin+"\nendstream","<</Length "+draw.length+">>stream\n"+draw+"\nendstream"],s="%PDF-1.4\n",pos=[];
+o.forEach(function(x,i){pos.push(s.length);s+=(i+1)+" 0 obj\n"+x+"\nendobj\n"});var xr=s.length;s+="xref\n0 6\n0000000000 65535 f \n";pos.forEach(function(p){s+=String(p).padStart(10,"0")+" 00000 n \n"});s+="trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n"+xr+"\n%%EOF";
+var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return new Blob([u],{type:"application/pdf"})}
+function tools(A){document.title=X("Student Tools","स्टूडेंट टूल्स")+" – RANZIX DIGITAL HUB";A.appendChild(E("h2","pg",X("Student Tools","स्टूडेंट टूल्स")));
+function box(t){var d=E("div","tool");d.appendChild(E("h3",null,t));var f=E("input");f.type="file";f.accept="image/*";field(d,X("Choose image","फोटो चुनें"),f);A.appendChild(d);return{d:d,f:f}}
+function btn(d,t,fn){var b=E("button","btn",t);b.type="button";b.onclick=fn;d.appendChild(b)}
+var r=box(X("Photo / Signature Resizer","फोटो / सिग्नेचर रिसाइज़र")),w=field(r.d,"Width (px)",inp("200",5)),h=field(r.d,"Height (px)",inp("230",5));
+btn(r.d,X("Resize and download","रिसाइज़ करके डाउनलोड करें"),function(){var f=r.f.files[0];if(!f)return toast(X("Choose an image","पहले फोटो चुनें"));toCanvas(f,Math.min(+w.value||200,4000),Math.min(+h.value||230,4000)).then(function(c){c.toBlob(function(b){save_(b,"resized.jpg");toast(Math.round(b.size/1024)+" KB")},"image/jpeg",.85)}).catch(function(){toast("Error")})});
+var p=box("JPG → PDF");btn(p.d,X("Make PDF","PDF बनाएं"),function(){var f=p.f.files[0];if(!f)return toast(X("Choose an image","पहले फोटो चुनें"));toCanvas(f).then(function(c){save_(makePdf(c),"image.pdf")}).catch(function(){toast("Error")})})}
+function route(){var k=location.hash.slice(1)||new URLSearchParams(location.search).get("page")||"home",A=$("app");A.innerHTML="";var old=$("ldp");if(old)old.remove();document.title=TT;setMeta(DEFD);
+var fixed=k=="home"||k=="about"||k=="contact";document.querySelectorAll("[data-v]").forEach(function(s){s.hidden=s.dataset.v!=k});A.hidden=fixed;
+if(k=="home")home();else if(!fixed){if(k.indexOf("post-")==0)post(A,k.slice(5));else if(k.indexOf("svc-")==0)svcPage(A,k.slice(4));else if(k=="services")services(A);else if(k=="tools")tools(A);else if(CATS.some(function(c){return c[0]==k}))listPage(A,k);else{document.querySelector('[data-v="home"]').hidden=false;A.hidden=true;home()}}
+window.scrollTo(0,0)}
+$("sq").oninput=function(){var q=this.value.trim().toLowerCase(),r=$("sr");r.innerHTML="";r.hidden=q.length<2;if(r.hidden)return;sorted(function(p){return(p.title+" "+(p.summary||"")).toLowerCase().indexOf(q)>-1}).slice(0,12).forEach(function(p){var a=plink(p);a.appendChild(E("small",null," · "+cname(p.cat)));r.appendChild(a)});if(!r.children.length)r.appendChild(E("a",null,X("No results","कुछ नहीं मिला")))};
 
 var sv="hi";try{sv=localStorage.getItem("rdh_lang")||"hi"}catch(e){}
 Promise.race([loadRemote(),new Promise(function(r){setTimeout(r,5500)})]).then(function(){setLang(sv);document.body.classList.add("ready")}).catch(function(){setLang(sv);document.body.classList.add("ready")});
